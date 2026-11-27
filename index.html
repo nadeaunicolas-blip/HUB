@@ -97,6 +97,14 @@
   #cal .fc{--fc-border-color:#333330;--fc-page-bg-color:transparent;--fc-neutral-bg-color:#212120;--fc-today-bg-color:rgba(57,135,229,.15);--fc-list-event-hover-bg-color:#212120}
   #cal .fc a,#cal .fc .fc-col-header-cell-cushion,#cal .fc .fc-daygrid-day-number,#cal .fc .fc-list-day-text,#cal .fc .fc-list-event-time,#cal .fc .fc-timegrid-slot-label-cushion{color:#c3c2b7!important;text-decoration:none}
   #cal .fc .fc-toolbar-title{color:#fff;font-size:18px}
+  #cal,#cal2{--fc-page-bg-color:var(--surface);--fc-border-color:var(--line);--fc-neutral-bg-color:var(--surface2);--fc-list-event-hover-bg-color:var(--surface2);--fc-today-bg-color:rgba(191,30,46,.16);--fc-button-bg-color:transparent;--fc-button-border-color:var(--line);--fc-button-hover-bg-color:var(--surface2);--fc-button-hover-border-color:var(--mut2);--fc-button-active-bg-color:#BF1E2E;--fc-button-active-border-color:#BF1E2E}
+  #cal2 .fc a,#cal2 .fc .fc-daygrid-day-number,#cal2 .fc .fc-list-day-text,#cal2 .fc .fc-list-event-time{color:var(--text)!important;text-decoration:none}
+  #cal2 .fc .fc-col-header-cell-cushion{color:var(--mut)!important;font-family:var(--vt-label);font-weight:300;font-size:11px;letter-spacing:.2em;text-transform:uppercase;padding:9px 4px}
+  #cal2 .fc .fc-toolbar-title{font-family:var(--vt-display);font-weight:300;font-size:30px;color:var(--text)}
+  #cal2 .fc .fc-button{border-radius:0;box-shadow:none!important;font-family:var(--vt-label);font-weight:300;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+  #cal2 .fc-event{border-radius:0;font-size:12px;padding:1px 4px;cursor:pointer}
+  #cal2 .fc-daygrid-dot-event .fc-event-title{font-weight:400}
+  @media(max-width:600px){#cal2 .fc-toolbar.fc-header-toolbar{flex-direction:column;gap:8px}}
   #cal .fc .fc-button{background:#1a1a19;border:1px solid #333330;color:#fff;text-transform:capitalize;box-shadow:none}
   #cal .fc .fc-button-primary:not(:disabled).fc-button-active,#cal .fc .fc-button-primary:not(:disabled):active{background:#BF1E2E;border-color:#BF1E2E}
   #cal .fc-event{background:#BF1E2E;border-color:#BF1E2E;color:#fff;font-size:12px;padding:1px 3px;cursor:pointer}
@@ -1259,24 +1267,31 @@ let _cal2=null;
 function _addDay(d){var dt=new Date(d+'T00:00:00');dt.setDate(dt.getDate()+1);return dt.toISOString().slice(0,10);}
 async function renderCalendrier(){
   let evs=[];try{evs=await sb('evenements?select=*&order=date_debut.asc');}catch(e){}
-  const colors={fermeture:'#c0392b',evenement:'#2E75B6',note:'#b8942f'};
-  const events=evs.map(function(e){return {title:e.titre,start:e.date_debut,end:e.date_fin?_addDay(e.date_fin):undefined,color:colors[e.type]||'#666',extendedProps:{note:e.note||'',id:e.id}};});
+  let rs=[];try{rs=await sb('prenotazioni?or=(evento.is.true,privatizzazione.not.is.null)&stato=not.in.(annulee,noshow)&select=id,data,ora,coperti,evento,evento_nome,privatizzazione,nome,cognome,note&order=data.asc,ora.asc');}catch(e){}
+  const colors={fermeture:'#c0392b',evenement:'#2E75B6',note:'#b8942f',privatisation:'#8e8788'};
+  const _cle=function(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,14);};
+  const resaEvs=rs.map(function(r){var priv=!r.evento||!r.evento_nome;var qui=[r.nome,r.cognome].filter(Boolean).join(' ');
+    var titre=r.evento_nome||((LANG==='it'?'Privatizzazione':'Privatisation')+(qui?' · '+qui:''));
+    var det=[(+r.coperti?r.coperti+(LANG==='it'?' coperti':' couverts'):''),(r.evento_nome&&r.privatizzazione?(LANG==='it'?'Privatizzazione':'Privatisation'):''),r.note||''].filter(Boolean).join(' · ');
+    return {title:titre,start:r.data+(r.ora?'T'+String(r.ora).slice(0,5)+':00':''),allDay:!r.ora,color:priv?colors.privatisation:colors.evenement,extendedProps:{note:det,resa:true,jour:r.data,cle:_cle(titre)}};});
+  const events=evs.filter(function(e){return !resaEvs.some(function(x){return x.extendedProps.jour===e.date_debut&&x.extendedProps.cle===_cle(e.titre);});})
+    .map(function(e){return {title:e.titre,start:e.date_debut,end:e.date_fin?_addDay(e.date_fin):undefined,color:colors[e.type]||'#666',extendedProps:{note:e.note||'',id:e.id}};}).concat(resaEvs);
   const addBtn=IS_ADMIN?'<button class="btn sm" onclick="openEvt()">'+T('+ Ajouter')+'</button>':'';
   el('content').innerHTML=
     '<div style="border-radius:16px;overflow:hidden;margin-bottom:16px;line-height:0;box-shadow:0 4px 16px rgba(0,0,0,.25)"><img src="./hero-rando.jpg" style="width:100%;display:block;max-height:300px;object-fit:cover;object-position:center 55%"></div>'+
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap">'+
       '<div style="font-size:19px;font-weight:800">'+(LANG==='it'?'Calendario':'Calendrier')+'</div>'+addBtn+
     '</div>'+
-    '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;color:var(--mut2)"><span><span style="display:inline-block;width:11px;height:11px;background:#c0392b;border-radius:3px;vertical-align:middle"></span> '+T('Fermeture')+'</span><span><span style="display:inline-block;width:11px;height:11px;background:#2E75B6;border-radius:3px;vertical-align:middle"></span> '+T('Événement')+'</span><span><span style="display:inline-block;width:11px;height:11px;background:#b8942f;border-radius:3px;vertical-align:middle"></span> '+T('Info')+'</span></div>'+
-    '<div id="cal2" style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px"></div>';
+    '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;color:var(--mut2)"><span><span style="display:inline-block;width:11px;height:11px;background:#c0392b;border-radius:3px;vertical-align:middle"></span> '+T('Fermeture')+'</span><span><span style="display:inline-block;width:11px;height:11px;background:#2E75B6;border-radius:3px;vertical-align:middle"></span> '+T('Événement')+'</span><span><span style="display:inline-block;width:11px;height:11px;background:#b8942f;border-radius:3px;vertical-align:middle"></span> '+T('Info')+'</span><span><span style="display:inline-block;width:11px;height:11px;background:#8e8788;border-radius:3px;vertical-align:middle"></span> '+(LANG==='it'?'Privatizzazione':'Privatisation')+'</span></div>'+
+    '<div id="cal2" style="background:var(--surface);border:1px solid var(--line);border-radius:0;padding:14px"></div>';
   if(typeof FullCalendar==='undefined'){el('cal2').innerHTML='<div class="empty">'+T('Calendrier indisponible, recharge la page.')+'</div>';return;}
   _cal2=new FullCalendar.Calendar(el('cal2'),{
-    initialView:'dayGridMonth',locale:(LANG==='it'?'it':'fr'),height:'auto',firstDay:1,nowIndicator:true,
+    initialView:'dayGridMonth',locale:(LANG==='it'?'it':'fr'),height:'auto',firstDay:1,nowIndicator:true,eventDisplay:'block',displayEventEnd:false,
     headerToolbar:{left:'prev,next today',center:'title',right:'dayGridMonth,listMonth'},
     buttonText:(LANG==='it'?{today:'Oggi',month:'Mese',list:'Elenco'}:{today:"Aujourd'hui",month:'Mois',list:'Liste'}),
     events:events,
     eventClick:function(info){var p=info.event.extendedProps;
-      if(IS_ADMIN){ if(confirm(info.event.title+(p.note?'\n'+p.note:'')+'\n\nSupprimer cet élément ?')) delEvt(p.id); }
+      if(IS_ADMIN&&!p.resa){ if(confirm(info.event.title+(p.note?'\n'+p.note:'')+'\n\nSupprimer cet élément ?')) delEvt(p.id); }
       else { alert(info.event.title+(p.note?'\n'+p.note:'')); }
     }
   });
