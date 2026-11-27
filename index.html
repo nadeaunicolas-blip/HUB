@@ -370,7 +370,7 @@ async function forceReset(tok){
   }
   try{
     await fetch(SUPA_URL+'/auth/v1/user',{method:'PUT',headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({password:np,data:{must_reset:false}})});
-    alert('Mot de passe enregistré ✅ / Password salvata ✅');
+    alert('Mot de passe enregistré / Password salvata');
   }catch(e){ alert('Erreur : '+e.message); }
 }
 async function tryRefresh(sess){
@@ -599,7 +599,7 @@ function openContact(c){
     <div class="field" id="histwrap" style="display:none"><label>Historique des échanges</label><div id="c_hist" class="list"><div class="muted" style="font-size:12px">Chargement…</div></div></div>
     <div class="actions">
       ${isEdit?`<button class="del" onclick='delContact("${c.id}")'>Supprimer</button>`:''}
-      ${c.email?`<button class="btn sec sm" onclick='openEmail(${JSON.stringify(c.email)}, ${JSON.stringify(((c.prenom||'')+' '+c.nom).trim())}, ${c.id?JSON.stringify(c.id):'null'})'>✉️ Email</button>`:''}
+      ${c.email?`<button class="btn sec sm" onclick='openEmail(${JSON.stringify(c.email)}, ${JSON.stringify(((c.prenom||'')+' '+c.nom).trim())}, ${c.id?JSON.stringify(c.id):'null'})'>Email</button>`:''}
       <button class="btn sec sm" onclick="closeModal()">Annuler</button>
       <button class="btn sm" id="save">${isEdit?'Enregistrer':'Créer'}</button>
     </div>
@@ -621,7 +621,7 @@ async function loadHistory(id){
     if(!rows||!rows.length){box.innerHTML='<div class="muted" style="font-size:12px">Aucun échange enregistré pour l’instant.</div>';return;}
     box.innerHTML=rows.map(function(it){
       var incoming=(it.sens==='in'||it.source==='gmail'||it.source==='gmail-in');
-      var ic=incoming?'📨':'✉️', col=incoming?'var(--good)':'var(--rsvp)';
+      var ic=incoming?'←':'→', col=incoming?'var(--good)':'var(--rsvp)';
       var d=it.created_at?new Date(it.created_at).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}):'';
       var snip=it.contenu?' · '+it.contenu.slice(0,70).replace(/\n/g,' '):'';
       return '<div class="item"><div class="av" style="background:'+col+'22;color:'+col+'">'+ic+'</div><div class="b"><div class="n" style="font-size:13px">'+(incoming?'↩︎ ':'')+(it.sujet||'(sans objet)')+'</div><div class="s">'+d+' · '+(incoming?'reçu':'envoyé')+snip+'</div></div></div>';
@@ -656,15 +656,15 @@ async function delContact(id){
 }
 /* EMAIL (via fonction sécurisée + Brevo) */
 function openEmail(to,name,contactId){
-  openModal(`<h3>✉️ Email à ${name||to}</h3>
+  openModal(`<h3>Email à ${name||to}</h3>
     <p class="muted" style="font-size:12px;margin:-6px 0 14px">Depuis nicolas@rsvp-club.com · signature ajoutée automatiquement · enregistré dans l'historique</p>
     <div class="field"><label>Envoyer via</label><select id="e_chan">
-      <option value="gmail">✅ Gmail — perso, boîte principale (idéal 1-à-1)</option>
-      <option value="brevo">📣 Brevo — volume / campagne</option>
+      <option value="gmail">Gmail — perso, boîte principale (idéal 1-à-1)</option>
+      <option value="brevo">Brevo — volume / campagne</option>
     </select></div>
     <div class="field"><label>Objet</label><input id="e_subj"></div>
     <div class="field"><label>Message</label><textarea id="e_body" style="min-height:150px"></textarea></div>
-    <div class="field"><label>📎 Pièce jointe (PDF, image… max ~9 Mo)</label><input type="file" id="e_file" style="font-size:13px"></div>
+    <div class="field"><label>Pièce jointe (PDF, image… max ~9 Mo)</label><input type="file" id="e_file" style="font-size:13px"></div>
     <div class="actions"><button class="btn sec sm" onclick="closeModal()">Annuler</button><button class="btn sm" id="e_send">Envoyer</button></div>
     <div class="err" id="e_err"></div>`);
   el('e_send').onclick=()=>sendEmail(to,name,contactId);
@@ -688,42 +688,42 @@ async function sendEmail(to,name,contactId){
     const d=await r.json().catch(()=>({}));
     if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));
     if(contactId){try{await sb('interactions',{method:'POST',prefer:'return=minimal',body:JSON.stringify({type:'email',sujet:subject,contenu:text+(attachment?'\n[PJ: '+attachment[0].name+']':''),contact_id:contactId,source:(chan==='gmail'?'gmail':'hub'),sens:'out'})});}catch(e){}}
-    el('modal').innerHTML='<h3>✅ Email envoyé</h3><p class="muted">À '+(name||to)+' — enregistré dans l’historique du contact.</p><div class="actions"><button class="btn sm" onclick="closeModal()">Fermer</button></div>';
+    el('modal').innerHTML='<h3>Email envoyé</h3><p class="muted">À '+(name||to)+' — enregistré dans l’historique du contact.</p><div class="actions"><button class="btn sm" onclick="closeModal()">Fermer</button></div>';
   }catch(e){el('e_err').textContent='Erreur : '+e.message;el('e_send').textContent='Réessayer';el('e_send').disabled=false;}
 }
 
 /* GUIDE / MODE D'EMPLOI */
 function renderGuide(){
-  var sec=function(ic,titre,corps){return '<div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="font-size:22px">'+ic+'</span><span style="font-weight:800;font-size:16px">'+titre+'</span></div><div style="color:var(--mut);font-size:14px;line-height:1.6">'+corps+'</div></div>';};
+  var sec=function(ic,titre,corps){return '<div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="font-family:var(--vt-display);font-style:italic;font-weight:400;font-size:22px">'+titre+'</span></div><div style="color:var(--mut);font-size:14px;line-height:1.6">'+corps+'</div></div>';};
   var b=function(t){return '<b style="color:var(--text)">'+t+'</b>';};
   el('content').innerHTML='<div style="max-width:820px">'+
-   '<div style="background:linear-gradient(135deg,#8a1c2b22,transparent);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px"><div style="font-size:20px;font-weight:800">📖 Mode d’emploi du HUB</div><div style="color:var(--mut);font-size:13.5px;margin-top:6px">Ton poste de pilotage : contacts, emails, campagnes, finances et agenda, au même endroit. Ci-dessous, «&nbsp;comment faire&nbsp;» pour chaque tâche. Besoin d’autre chose&nbsp;? Reviens demander à Claude.</div></div>'+
+   '<div style="background:linear-gradient(135deg,#8a1c2b22,transparent);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px"><div style="font-size:20px;font-weight:800">Mode d’emploi du HUB</div><div style="color:var(--mut);font-size:13.5px;margin-top:6px">Ton poste de pilotage : contacts, emails, campagnes, finances et agenda, au même endroit. Ci-dessous, «&nbsp;comment faire&nbsp;» pour chaque tâche. Besoin d’autre chose&nbsp;? Reviens demander à Claude.</div></div>'+
 
-   sec('🏠','L’accueil (Cockpit)',
+   sec('','L’accueil (Cockpit)',
      'La photo de la Vinothèque, ton '+b('agenda')+' du jour, et le '+b('compte à rebours objectif CA')+' (réalisé vs 473 k€). En dessous, tes '+b('2 univers')+' cliquables : '+b('RSVP')+' (tout le business) et '+b('NWS')+' (à venir). Clique un univers → tu accèdes à ses modules.')+
 
-   sec('👤','Retrouver un contact',
-     'Onglet '+b('Contacts')+'. Cherche par '+b('nom de famille')+' ou par '+b('numéro')+' (évite le prénom : trop de doublons italiens 😉). Les puces du haut filtrent par '+b('rôle')+' et par '+b('liste Brevo')+' (CCI, BNI, Vinothèque, Leads Meta…) — elles se combinent. Clique une fiche pour voir tél/email, ses listes, et son '+b('Historique des échanges')+' (emails envoyés ✉️ et reçus 📨).')+
+   sec('','Retrouver un contact',
+     'Onglet '+b('Contacts')+'. Cherche par '+b('nom de famille')+' ou par '+b('numéro')+' (évite le prénom : trop de doublons italiens). Les puces du haut filtrent par '+b('rôle')+' et par '+b('liste Brevo')+' (CCI, BNI, Vinothèque, Leads Meta…) — elles se combinent. Clique une fiche pour voir tél/email, ses listes, et son '+b('Historique des échanges')+' (emails envoyés et reçus).')+
 
-   sec('✉️','Écrire un email à UNE personne',
-     'Ouvre la fiche du contact → bouton '+b('✉️ Email')+'. Tu choisis le canal :<br>• '+b('Gmail')+' → part de nicolas@rsvp-club.com, tombe en '+b('boîte principale')+'. À utiliser pour tes '+b('premiers contacts et messages perso')+'.<br>• '+b('Brevo')+' → pour le volume.<br>La '+b('signature')+' s’ajoute toute seule, et tu peux joindre un '+b('PDF')+'. Tout est archivé dans la fiche.')+
+   sec('','Écrire un email à UNE personne',
+     'Ouvre la fiche du contact → bouton '+b('Email')+'. Tu choisis le canal :<br>• '+b('Gmail')+' → part de nicolas@rsvp-club.com, tombe en '+b('boîte principale')+'. À utiliser pour tes '+b('premiers contacts et messages perso')+'.<br>• '+b('Brevo')+' → pour le volume.<br>La '+b('signature')+' s’ajoute toute seule, et tu peux joindre un '+b('PDF')+'. Tout est archivé dans la fiche.')+
 
-   sec('📣','Envoyer à TOUT un groupe (campagne)',
+   sec('','Envoyer à TOUT un groupe (campagne)',
      'Onglet '+b('Emailing')+'. Choisis un '+b('segment')+' (Rôle + Liste Brevo) → le HUB t’affiche le nombre de destinataires avec email. Écris '+b('une seule fois')+' ton message avec les variables '+b('{prenom}')+' et '+b('{nom}')+' : chacun reçoit le sien personnalisé. Un '+b('aperçu')+' te montre le rendu, puis «&nbsp;Envoyer&nbsp;» part par lots (limite '+b('300/jour')+' côté Brevo).')+
 
-   sec('🎯','La règle d’or des emails',
+   sec('','La règle d’or des emails',
      b('Premier contact / message qui compte')+' → '+b('Gmail')+' (boîte principale, ça se voit, ça donne envie de répondre). Une fois que la personne '+b('a répondu')+' → tu peux la basculer dans une '+b('campagne Brevo')+'. Chaud d’abord, échelle ensuite.')+
 
-   sec('📬','Suivre tous mes échanges',
-     'Onglet '+b('Comms')+' : compteurs '+b('envoyés / reçus / contacts touchés / taux de réponse')+', et le fil d’activité de toutes tes conversations. Le bouton '+b('🔄 Actualiser')+' recharge la vue.')+
+   sec('','Suivre tous mes échanges',
+     'Onglet '+b('Comms')+' : compteurs '+b('envoyés / reçus / contacts touchés / taux de réponse')+', et le fil d’activité de toutes tes conversations. Le bouton '+b('Actualiser')+' recharge la vue.')+
 
-   sec('💶','Finances, Trésorerie & le reste',
+   sec('','Finances, Trésorerie & le reste',
      'Les modules '+b('Finances')+' et '+b('Trésorerie')+' suivent ta compta et ta trajectoire de cash. '+b('Immobilier')+' (simulateur ISA), '+b('Contenu')+' (suivi vidéos Vinothèque) et '+b('Pilotage')+' sont tes tableaux de bord dédiés. '+b('Tâches')+' = ton Kanban.')+
 
-   sec('🤖','Pousser de l’info via Claude',
+   sec('','Pousser de l’info via Claude',
      'Le plus puissant : tu n’as pas à tout saisir à la main. Dis à Claude, en langage normal — «&nbsp;'+b('ajoute cette dépense')+'&nbsp;», «&nbsp;'+b('mets à jour le CA')+'&nbsp;», «&nbsp;'+b('importe ces contacts')+'&nbsp;», «&nbsp;'+b('retrouve mes échanges avec X')+'&nbsp;» — et ça se met à jour dans le HUB.')+
 
-   sec('💡','Deux réflexes utiles',
+   sec('','Deux réflexes utiles',
      '1. Après une mise à jour faite par Claude, fais '+b('Cmd+Shift+R')+' (rafraîchissement forcé) pour voir la dernière version.<br>2. Une question, un besoin, un bug ? '+b('Reviens demander à Claude')+' — c’est ta FAQ vivante, et il fait évoluer le HUB au fil de l’eau.')+
 
    '</div>';
@@ -744,15 +744,15 @@ async function renderComms(){
   var kpi=function(lab,val,col){return '<div style="flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px"><div style="color:var(--mut2);font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:700">'+lab+'</div><div style="font-size:26px;font-weight:800;margin-top:4px'+(col?';color:'+col:'')+'">'+val+'</div></div>';};
   var row=function(i){
     var c=cById[i.contact_id];var nm=c?(((c.prenom||'')+' '+(c.nom||'')).trim()||c.email||'—'):'(contact hors CRM)';
-    var incoming=isIn(i);var ic=incoming?'📨':'✉️',col=incoming?'var(--good)':'var(--rsvp)';
+    var incoming=isIn(i);var ic=incoming?'←':'→',col=incoming?'var(--good)':'var(--rsvp)';
     var d=i.created_at?new Date(i.created_at).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
     var snip=i.contenu?' · '+i.contenu.slice(0,80).replace(/\n/g,' '):'';
     return '<div class="item"><div class="av" style="background:'+col+'22;color:'+col+'">'+ic+'</div><div class="b"><div class="n">'+nm+' — '+(i.sujet||'(sans objet)')+'</div><div class="s">'+d+' · '+(incoming?'reçu':'envoyé')+snip+'</div></div></div>';
   };
   el('content').innerHTML=
    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">'+
-     '<button class="btn sm" id="cm_sync" style="width:auto">📥 Get new mails</button>'+
-     '<button class="btn sec sm" id="cm_reload">🔄 Actualiser</button>'+
+     '<button class="btn sm" id="cm_sync" style="width:auto">Get new mails</button>'+
+     '<button class="btn sec sm" id="cm_reload">Actualiser</button>'+
    '</div>'+
    '<div id="cm_msg" class="muted" style="font-size:12.5px;margin-bottom:14px"></div>'+
    '<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px">'+
@@ -802,7 +802,7 @@ async function renderEmailing(){
   el('content').innerHTML=
    '<div style="max-width:760px">'+
    '<div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px">'+
-     '<div style="font-weight:800;margin-bottom:4px">📣 Envoi groupé personnalisé</div>'+
+     '<div style="font-weight:800;margin-bottom:4px">Envoi groupé personnalisé</div>'+
      '<div class="muted" style="font-size:12.5px">Tu écris une fois, le HUB envoie à chaque contact du segment avec son prénom. Signature ajoutée automatiquement, chaque envoi archivé dans la fiche.</div>'+
    '</div>'+
    '<div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px">'+
@@ -845,7 +845,7 @@ async function emSend(){
     if(el('em_barlbl'))el('em_barlbl').textContent=(i+1)+' / '+N+' · '+ok+' envoyés'+(fail?' · '+fail+' échecs':'');
     await new Promise(function(res){setTimeout(res,350);});
   }
-  el('em_progress').innerHTML='<div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px"><div style="font-weight:700">✅ Terminé</div><div class="muted" style="font-size:13px;margin-top:4px">'+ok+' email(s) envoyé(s)'+(fail?', '+fail+' échec(s) — souvent la limite 300/jour Brevo, réessaie demain pour le reste':'')+'. Tout est archivé dans l’historique des contacts.</div></div>';
+  el('em_progress').innerHTML='<div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px"><div style="font-weight:700">Terminé</div><div class="muted" style="font-size:13px;margin-top:4px">'+ok+' email(s) envoyé(s)'+(fail?', '+fail+' échec(s) — souvent la limite 300/jour Brevo, réessaie demain pour le reste':'')+'. Tout est archivé dans l’historique des contacts.</div></div>';
   el('em_sendbtn').disabled=false;el('em_role').disabled=el('em_src').disabled=false;
 }
 
@@ -856,7 +856,7 @@ async function renderOrgs(){
   if(!cacheOrgs.length){el('olist').innerHTML='<div class="empty">Aucune organisation.<br>Clique « + Nouveau ».</div>';return;}
   el('olist').innerHTML=cacheOrgs.map(o=>`
     <div class="item" onclick='openOrg(${JSON.stringify(o).replace(/'/g,"&#39;")})'>
-      <div class="av">🏢</div>
+      <div class="av" style="font-family:var(--vt-display);font-style:italic;font-weight:400;font-size:19px">${(o.nom||'·').trim().charAt(0).toUpperCase()}</div>
       <div class="b"><div class="n">${o.nom}</div><div class="s">${[o.type,o.ville,o.secteur].filter(Boolean).join(' · ')||'—'}</div></div>
     </div>`).join('');
 }
@@ -951,7 +951,7 @@ function openGantt(){
 let PROJ_MODE='gantt';
 function projTabs(){
   return '<div style="display:flex;gap:8px;margin-bottom:12px">'+
-    '<button class="btn '+(PROJ_MODE==='gantt'?'':'sec')+' sm" onclick="PROJ_MODE=\'gantt\';renderProjets()">📊 Gantt</button>'+
+    '<button class="btn '+(PROJ_MODE==='gantt'?'':'sec')+' sm" onclick="PROJ_MODE=\'gantt\';renderProjets()">Gantt</button>'+
     '<button class="btn '+(PROJ_MODE==='liste'?'':'sec')+' sm" onclick="PROJ_MODE=\'liste\';renderProjets()">'+(LANG==='it'?'Elenco':'Liste')+'</button>'+
     '<a class="btn sec sm" style="text-decoration:none" href="./gantt.html#tk='+encodeURIComponent(token||'')+'&em='+encodeURIComponent((JSON.parse(localStorage.getItem('hub_session')||'{}').email)||'')+'" target="_blank" rel="noopener">⤢ '+(LANG==='it'?'Schermo intero':'Plein écran')+'</a>'+
   '</div>';
@@ -1020,13 +1020,13 @@ let tPil=null;
 async function renderMesTaches(){
   el('content').innerHTML='<div class="empty">'+T('Chargement…')+'</div>';
   let ts=[];try{ts=await sb('taches?select=*&order=echeance.asc.nullslast');}catch(e){}
-  const head='<div style="display:flex;align-items:center;gap:14px;margin-bottom:18px"><span style="font-size:30px">✅</span><div><div style="font-size:23px;font-weight:800">'+T('Mes tâches')+'</div><div style="color:var(--mut2);font-size:12.5px;margin-top:3px">'+T("Les tâches qui te sont assignées — coche quand c'est fait")+'</div></div></div>';
+  const head='<div style="display:flex;align-items:center;gap:14px;margin-bottom:18px"><div><div style="font-family:var(--vt-display);font-weight:300;font-size:34px;line-height:1.1">'+T('Mes tâches')+'</div><div style="color:var(--mut2);font-size:12.5px;margin-top:3px">'+T("Les tâches qui te sont assignées — coche quand c'est fait")+'</div></div></div>';
   if(!ts.length){el('content').innerHTML=head+'<div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:40px 20px;text-align:center;color:var(--mut2)">'+T('Aucune tâche assignée pour le moment.')+'</div>';return;}
   const today=new Date();today.setHours(0,0,0,0);
   const rows=ts.map(function(t){
     var done=t.statut==='fait';
     var late=t.echeance&&new Date(t.echeance)<today&&!done;
-    var ech=t.echeance?('📅 '+new Date(t.echeance).toLocaleDateString('fr-FR')):'';
+    var ech=t.echeance?(''+new Date(t.echeance).toLocaleDateString('fr-FR')):'';
     return '<div style="display:flex;align-items:center;gap:12px;padding:13px 15px;background:var(--surface2);border:1px solid '+(late?'#c0392b55':'var(--line)')+';border-radius:12px;margin-bottom:8px">'+
       '<input type="checkbox" '+(done?'checked':'')+' onchange="toggleMaTache(\''+t.id+'\',this.checked)" style="width:20px;height:20px;flex:0 0 auto;cursor:pointer">'+
       '<div style="flex:1"><div style="font-weight:600;font-size:14px;'+(done?'text-decoration:line-through;color:var(--mut2)':'')+'">'+(t.titre||'—')+'</div>'+
@@ -1064,7 +1064,7 @@ async function renderTaches(){
         return `<div class="item" style="margin-bottom:8px;display:block;${IS_ADMIN?'cursor:pointer':''}" ${IS_ADMIN?`onclick='openTache(${JSON.stringify(t).replace(/'/g,"&#39;")})'`:''}>
           <div class="n" style="font-size:13.5px;${st==='fait'?'text-decoration:line-through;color:var(--mut2)':''}">${t.titre}</div>
           <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap">
-            ${t.assignee_email?`<span class="tg" style="background:var(--rsvp)18;color:var(--rsvp)">👤 ${empName(t.assignee_email)}</span>`:''}
+            ${t.assignee_email?`<span class="tg" style="background:var(--rsvp)18;color:var(--rsvp)">${empName(t.assignee_email)}</span>`:''}
             ${t.pilier?`<span class="tg" style="background:${PIL_COLOR[t.pilier]}22;color:${PIL_COLOR[t.pilier]}">${t.pilier}</span>`:''}
             <span class="tg" style="background:${PRIO_COLOR[t.priorite]}22;color:${PRIO_COLOR[t.priorite]}">${(t.priorite||'p4').toUpperCase()}</span>
             ${t.echeance?`<span class="tg" style="background:${late?'#e6676722':'#8a897f22'};color:${late?'var(--crit)':'var(--mut)'}">${new Date(t.echeance).toLocaleDateString('fr-FR',{day:'2-digit',month:'short'})}${late?' ·'+T('retard'):''}</span>`:''}
@@ -1197,8 +1197,8 @@ async function renderTreso(){
       <div class="card"><div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut2);font-weight:700">À sortir sous 30 j</div><div style="font-size:26px;font-weight:800;color:var(--warn);margin-top:6px">${eurl(-Math.abs(due30))}</div><div style="font-size:12px;color:var(--mut);margin-top:6px">Dettes : ${eurl(-Math.abs(totDette))}</div></div>
     </div>
     <div style="display:flex;align-items:center;gap:12px;margin:16px 0 6px;flex-wrap:wrap"><button class="btn sm" id="tresoedit" style="width:auto">Mettre à jour le solde</button><span class="muted" style="font-size:12px">${t.note||''}</span></div>
-    <h2 style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut2);margin:20px 0 10px">🧾 Échéances &amp; dettes à régler</h2>
-    <div class="list">${dueAll.map(f=>{const late=f.date_echeance&&new Date(f.date_echeance)<today;return `<div class="item"><div class="b"><div class="n">${f.libelle}</div><div class="s">${[f.type,f.pilier,(f.date_echeance?new Date(f.date_echeance).toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}):'sans date')].filter(Boolean).join(' · ')}</div></div><div class="tags"><span class="tg" style="background:${late?'#e6676722':'#8a897f22'};color:${late?'var(--crit)':'var(--mut)'}">${eurl(-Math.abs(f.montant))}</span></div></div>`;}).join('')||'<div class="empty">Rien à régler 🎉</div>'}</div>`;
+    <h2 style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut2);margin:20px 0 10px">Échéances &amp; dettes à régler</h2>
+    <div class="list">${dueAll.map(f=>{const late=f.date_echeance&&new Date(f.date_echeance)<today;return `<div class="item"><div class="b"><div class="n">${f.libelle}</div><div class="s">${[f.type,f.pilier,(f.date_echeance?new Date(f.date_echeance).toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}):'sans date')].filter(Boolean).join(' · ')}</div></div><div class="tags"><span class="tg" style="background:${late?'#e6676722':'#8a897f22'};color:${late?'var(--crit)':'var(--mut)'}">${eurl(-Math.abs(f.montant))}</span></div></div>`;}).join('')||'<div class="empty">Rien à régler</div>'}</div>`;
   el('tresoedit').onclick=()=>openTresoEdit(t);
 }
 function openTresoEdit(t){
@@ -1231,9 +1231,9 @@ async function renderMaFiche(){
   const e=rows[0];
   const KEEP=['Contrat','Horaire'];
   const items=(e.fiche||[]).filter(function(p){return KEEP.indexOf(p[0])>=0;}).map(function(p){return '<div style="border:1px solid var(--line);border-radius:11px;padding:11px 14px;background:var(--surface2)"><div style="font-size:11px;color:var(--mut2);text-transform:uppercase;letter-spacing:.04em">'+T(p[0])+'</div><div style="font-size:14px;margin-top:3px">'+p[1]+'</div></div>';}).join('');
-  const drive=e.drive_folder_id?'<a class="btn sm" style="margin-top:8px;display:inline-block" href="https://drive.google.com/drive/folders/'+e.drive_folder_id+'" target="_blank" rel="noopener">📎 '+T('Mes bulletins de paie (Drive)')+'</a>':'<div style="color:var(--mut2);font-size:13px">'+T('Tes bulletins seront disponibles ici prochainement.')+'</div>';
+  const drive=e.drive_folder_id?'<a class="btn sm" style="margin-top:8px;display:inline-block" href="https://drive.google.com/drive/folders/'+e.drive_folder_id+'" target="_blank" rel="noopener">'+T('Mes bulletins de paie (Drive)')+'</a>':'<div style="color:var(--mut2);font-size:13px">'+T('Tes bulletins seront disponibles ici prochainement.')+'</div>';
   el('content').innerHTML=
-    '<div style="display:flex;align-items:center;gap:14px;margin-bottom:20px"><span style="font-size:30px">👤</span><div><div style="font-size:23px;font-weight:800">'+e.name+'</div><div style="color:var(--mut2);font-size:12.5px;margin-top:3px">'+(e.role||'')+'</div></div></div>'+
+    '<div style="display:flex;align-items:center;gap:14px;margin-bottom:20px"><div><div style="font-family:var(--vt-display);font-weight:300;font-size:34px;line-height:1.1">'+e.name+'</div><div style="color:var(--mut2);font-size:12.5px;margin-top:3px">'+(e.role||'')+'</div></div></div>'+
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:22px">'+items+'</div>'+
     '<h2 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut2);margin:0 0 8px">'+T('Bulletins de paie')+'</h2>'+drive;
 }
@@ -1249,7 +1249,7 @@ async function renderCalendrier(){
   el('content').innerHTML=
     '<div style="border-radius:16px;overflow:hidden;margin-bottom:16px;line-height:0;box-shadow:0 4px 16px rgba(0,0,0,.25)"><img src="./hero-rando.jpg" style="width:100%;display:block;max-height:300px;object-fit:cover;object-position:center 55%"></div>'+
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap">'+
-      '<div style="font-size:19px;font-weight:800">📅 '+(LANG==='it'?'Calendario':'Calendrier')+'</div>'+addBtn+
+      '<div style="font-size:19px;font-weight:800">'+(LANG==='it'?'Calendario':'Calendrier')+'</div>'+addBtn+
     '</div>'+
     '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;color:var(--mut2)"><span><span style="display:inline-block;width:11px;height:11px;background:#c0392b;border-radius:3px;vertical-align:middle"></span> '+T('Fermeture')+'</span><span><span style="display:inline-block;width:11px;height:11px;background:#2E75B6;border-radius:3px;vertical-align:middle"></span> '+T('Événement')+'</span><span><span style="display:inline-block;width:11px;height:11px;background:#b8942f;border-radius:3px;vertical-align:middle"></span> '+T('Info')+'</span></div>'+
     '<div id="cal2" style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px"></div>';
@@ -1289,7 +1289,7 @@ async function renderAgenda(){
     headerToolbar:{left:'prev,next today',center:'title',right:'dayGridMonth,timeGridWeek,timeGridDay,listMonth'},
     buttonText:{today:"Aujourd'hui",month:'Mois',week:'Semaine',day:'Jour',list:'Liste'},
     events,
-    eventClick:(info)=>{const l=info.event.extendedProps.lieu;alert(info.event.title+(l?'\n📍 '+l:''));}
+    eventClick:(info)=>{const l=info.event.extendedProps.lieu;alert(info.event.title+(l?'\n'+l:''));}
   });
   _cal.render();
 }
@@ -1304,19 +1304,19 @@ function go(v){nav(v);}
 var fmtE=function(n){return Math.round(n).toLocaleString('fr-FR')+' €';};
 function pageHead(ic,titre,sous){
   return '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap">'+
-    '<div style="display:flex;align-items:center;gap:14px"><span style="font-size:30px">'+ic+'</span><div><div style="font-size:23px;font-weight:800;line-height:1.1">'+titre+'</div><div style="color:var(--mut2);font-size:12.5px;margin-top:3px">'+sous+'</div></div></div>'+
+    '<div style="display:flex;align-items:center;gap:14px"><div><div style="font-family:var(--vt-display);font-weight:300;font-size:34px;line-height:1.1">'+titre+'</div><div style="color:var(--mut2);font-size:12.5px;margin-top:3px">'+sous+'</div></div></div>'+
     '<button class="btn sm sec" onclick="nav(\'cockpit\')">← Cockpit</button>'+
   '</div>';
 }
 function moduleTile(v,ic,label,col){
-  return '<button onclick="nav(\''+v+'\')" style="display:flex;align-items:center;gap:13px;padding:15px 16px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;cursor:pointer;text-align:left;width:100%;transition:transform .12s,border-color .12s,box-shadow .12s" onmouseover="this.style.transform=\'translateY(-2px)\';this.style.borderColor=\''+col+'\';this.style.boxShadow=\'0 6px 18px rgba(0,0,0,.28)\'" onmouseout="this.style.transform=\'\';this.style.borderColor=\'var(--line)\';this.style.boxShadow=\'none\'">'+
-    '<span style="width:42px;height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:center;font-size:20px;background:'+col+'22;border-radius:11px">'+ic+'</span>'+
-    '<span style="font-weight:700;font-size:14.5px;color:var(--text)">'+label+'</span>'+
+  return '<button onclick="nav(\''+v+'\')" style="display:flex;align-items:center;gap:13px;padding:15px 16px;background:var(--surface2);border:1px solid var(--line);border-radius:0;cursor:pointer;text-align:left;width:100%;transition:transform .12s,border-color .12s,box-shadow .12s" onmouseover="this.style.transform=\'translateY(-2px)\';this.style.borderColor=\''+col+'\';this.style.boxShadow=\'none\'" onmouseout="this.style.transform=\'\';this.style.borderColor=\'var(--line)\';this.style.boxShadow=\'none\'">'+
+    '<span style="width:1px;height:26px;flex:0 0 1px;background:var(--vt-rouge)"></span>'+
+    '<span style="font-family:var(--vt-display);font-weight:400;font-size:19px;line-height:1.1;color:var(--text)">'+label+'</span>'+
   '</button>';
 }
 function famPanel(ic,titre,col,tiles){
-  return '<div style="background:var(--surface);border:1px solid var(--line);border-top:3px solid '+col+';border-radius:18px;padding:20px">'+
-    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px"><span style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:17px;background:'+col+'22;border-radius:9px">'+ic+'</span><span style="font-weight:800;font-size:16px">'+titre+'</span></div>'+
+  return '<div style="background:var(--surface);border:1px solid var(--line);border-top:1px solid var(--vt-rouge);border-radius:0;padding:22px">'+
+    '<div style="margin-bottom:16px"><span style="font-family:var(--vt-label);font-weight:300;letter-spacing:.22em;text-transform:uppercase;font-size:12px">'+titre+'</span></div>'+
     '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px">'+tiles+'</div>'+
   '</div>';
 }
@@ -1337,31 +1337,31 @@ async function renderCockpit(){
   const yEnd=new Date(today.getFullYear(),11,31); const daysLeft=Math.max(1,Math.round((yEnd-today)/86400000));
   const perMonth=reste/(daysLeft/30.44);
   const R=54,C=2*Math.PI*R, off=C*(1-pct/100);
-  const agHtml=agX.slice(0,6).map(function(e){return '<div class="item"><div class="av">📅</div><div class="b"><div class="n">'+e.titre+'</div><div class="s">'+new Date(e.debut).toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'short'})+' · '+new Date(e.debut).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+(e.lieu?' · '+e.lieu:'')+'</div></div></div>';}).join('')||'<div class="empty">Rien à l’agenda</div>';
-  function uni(col,ic,titre,sous){return '<div style="cursor:pointer;position:relative;border-radius:16px;padding:22px;background:rgba(26,26,25,.5);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border:1px solid rgba(255,255,255,.14);border-top:3px solid '+col+';transition:transform .12s,background .12s" onmouseover="this.style.transform=\'translateY(-4px)\';this.style.background=\'rgba(26,26,25,.72)\'" onmouseout="this.style.transform=\'\';this.style.background=\'rgba(26,26,25,.5)\'"><div style="font-size:32px">'+ic+'</div><div style="font-size:20px;font-weight:800;margin-top:8px">'+titre+'</div><div style="color:var(--mut);font-size:12.5px;margin-top:5px;line-height:1.4">'+sous+'</div><div style="color:'+col+';font-size:12px;font-weight:700;margin-top:14px">Ouvrir →</div></div>';}
+  const agHtml=agX.slice(0,6).map(function(e){return '<div class="item"><div class="av" style="font-family:var(--vt-display);font-weight:400;font-size:18px">'+new Date(e.debut).getDate()+'</div><div class="b"><div class="n">'+e.titre+'</div><div class="s">'+new Date(e.debut).toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'short'})+' · '+new Date(e.debut).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+(e.lieu?' · '+e.lieu:'')+'</div></div></div>';}).join('')||'<div class="empty">Rien à l’agenda</div>';
+  function uni(col,ic,titre,sous){return '<div style="cursor:pointer;position:relative;border-radius:0;padding:22px;background:rgba(26,26,25,.5);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border:1px solid rgba(255,255,255,.14);border-top:3px solid '+col+';transition:transform .12s,background .12s" onmouseover="this.style.transform=\'translateY(-4px)\';this.style.background=\'rgba(26,26,25,.72)\'" onmouseout="this.style.transform=\'\';this.style.background=\'rgba(26,26,25,.5)\'"><div style="font-family:var(--vt-display);font-weight:300;font-size:36px;line-height:1">'+titre+'</div><div style="color:var(--mut);font-size:12.5px;margin-top:5px;line-height:1.4">'+sous+'</div><div style="color:'+col+';font-family:var(--vt-label);font-weight:300;letter-spacing:.22em;text-transform:uppercase;font-size:11px;margin-top:16px">Ouvrir →</div></div>';}
   el('content').innerHTML=
     '<div style="position:relative;border-radius:20px;overflow:hidden;min-height:calc(100vh - 150px);display:flex;flex-direction:column;justify-content:space-between;background:#000">'+
       '<img src="./hero-cadore38.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;opacity:.62">'+
       '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,17,16,.12),rgba(17,17,16,.34) 52%,rgba(17,17,16,.9))"></div>'+
       '<div style="position:relative;padding:32px 32px 0">'+
-        '<div style="font-size:31px;font-weight:800">Bonjour Nico 👋</div>'+
+        '<div style="font-family:var(--vt-display);font-size:48px;font-weight:300;line-height:1">Bonjour <i>Nico</i></div>'+
         '<div style="color:var(--mut);font-size:13px;margin-top:6px">'+today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+open.length+' tâches ouvertes'+(late?' · <span style="color:var(--crit)">'+late+' en retard</span>':'')+'</div>'+
       '</div>'+
       '<div style="position:relative;padding:24px 24px 32px" onclick="event.stopPropagation()">'+
         '<div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#e7e6dd;font-weight:700;margin:0 6px 14px">Tes univers</div>'+
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">'+
-          '<a onclick="nav(\'rsvp\')">'+uni('var(--rsvp)','🍷','RSVP','Commercial & CRM · Compta & Fiscal · Marketing & Contenu · RH & Paie')+'</a>'+
-          '<a onclick="nav(\'nws\')">'+uni('var(--nws)','🍇','NWS','Import & négoce — à venir')+'</a>'+
+          '<a onclick="nav(\'rsvp\')">'+uni('var(--rsvp)','','RSVP','Commercial & CRM · Compta & Fiscal · Marketing & Contenu · RH & Paie')+'</a>'+
+          '<a onclick="nav(\'nws\')">'+uni('var(--nws)','','NWS','Import & négoce — à venir')+'</a>'+
         '</div>'+
       '</div>'+
     '</div>'+
     '<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:20px">'+
       '<div style="flex:2 1 320px">'+
-        '<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut2);font-weight:700;margin:0 0 10px">📅 Agenda — prochains jours</h2>'+
+        '<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut2);font-weight:700;margin:0 0 10px">Agenda — prochains jours</h2>'+
         '<div class="list">'+agHtml+'</div>'+
       '</div>'+
       '<div style="flex:1 1 260px">'+
-        '<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut2);font-weight:700;margin:0 0 10px">🎯 Objectif CA 2026</h2>'+
+        '<h2 style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut2);font-weight:700;margin:0 0 10px">Objectif CA 2026</h2>'+
         '<div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center">'+
           '<svg viewBox="0 0 140 140" style="width:168px;height:168px">'+
             '<circle cx="70" cy="70" r="'+R+'" fill="none" stroke="var(--surface2)" stroke-width="13"></circle>'+
@@ -1382,22 +1382,22 @@ async function renderCockpit(){
 }
 
 async function renderRsvp(){
-  const M={contacts:['👤','Contacts'],orgs:['🏢','Organisations'],pipeline:['📈','Pipeline'],projets:['🎯','Projets'],taches:['✅','Tâches'],rh:['👥','RH / Employés'],finances:['💶','Finances'],treso:['💰','Trésorerie'],contenu:['🎬','Contenu'],pilotage:['📊','Pilotage'],compta:['🧭','Compta'],emailing:['📣','Emailing']};
+  const M={contacts:['','Contacts'],orgs:['','Organisations'],pipeline:['','Pipeline'],projets:['','Projets'],taches:['','Tâches'],rh:['','RH / Employés'],finances:['','Finances'],treso:['','Trésorerie'],contenu:['','Contenu'],pilotage:['','Pilotage'],compta:['','Compta'],emailing:['','Emailing']};
   const tiles=(keys,col)=>keys.map(function(k){return moduleTile(k,M[k][0],M[k][1],col);}).join('');
-  el('content').innerHTML=pageHead('🍷','RSVP','Commercial & CRM · Compta & Fiscal · Marketing & Contenu · RH & Paie')+
+  el('content').innerHTML=pageHead('','RSVP','Commercial & CRM · Compta & Fiscal · Marketing & Contenu · RH & Paie')+
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px">'+
-      famPanel('🤝','Commercial & CRM','var(--rsvp)',tiles(['contacts','orgs','pipeline'],'var(--rsvp)'))+
-      famPanel('⚙️','Projets & Tâches','var(--immobilier)',tiles(['projets','taches'],'var(--immobilier)'))+
-      famPanel('👥','RH & Paie','var(--rsvp)',tiles(['rh'],'var(--rsvp)'))+
-      famPanel('💶','Compta & Fiscal','var(--warn)',tiles(['finances','treso','pilotage','compta'],'var(--warn)'))+
-      famPanel('📣','Marketing & Contenu','var(--nws)',tiles(['contenu','emailing'],'var(--nws)'))+
+      famPanel('','Commercial & CRM','var(--rsvp)',tiles(['contacts','orgs','pipeline'],'var(--rsvp)'))+
+      famPanel('','Projets & Tâches','var(--immobilier)',tiles(['projets','taches'],'var(--immobilier)'))+
+      famPanel('','RH & Paie','var(--rsvp)',tiles(['rh'],'var(--rsvp)'))+
+      famPanel('','Compta & Fiscal','var(--warn)',tiles(['finances','treso','pilotage','compta'],'var(--warn)'))+
+      famPanel('','Marketing & Contenu','var(--nws)',tiles(['contenu','emailing'],'var(--nws)'))+
     '</div>';
 }
 
 async function renderNws(){
-  el('content').innerHTML=pageHead('🍇','NWS','Import & négoce de vins')+
+  el('content').innerHTML=pageHead('','NWS','Import & négoce de vins')+
     '<div style="background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:52px 24px;text-align:center">'+
-      '<div style="font-size:42px;margin-bottom:14px;opacity:.9">🍇</div>'+
+      ''+
       '<div style="font-size:16px;font-weight:700;color:var(--mut)">Univers en préparation</div>'+
       '<div style="font-size:12.5px;margin-top:6px;color:var(--mut2)">À venir : catalogue, marges, commandes, clients pros.</div>'+
     '</div>';
