@@ -149,6 +149,7 @@
         <a class="nav" data-view="finances">Finances</a>
         <a class="nav" data-view="treso">Trésorerie</a>
         <a class="nav" data-view="pilotage">Pilotage</a>
+        <a class="nav" data-view="compta">Compta</a>
       </div></div>
       <div class="navgroup" data-grp="mkt"><button class="navhead" onclick="toggleGrp('mkt')">Marketing<span class="chev">›</span></button><div class="navitems">
         <a class="nav" data-view="contenu">Contenu</a>
@@ -206,7 +207,7 @@ let tPers=null;
 const EMP_VIEWS=['calendrier','rh','projets','taches','pilotage'];
 let LANG='fr';
 const I18N={
- nav:{cockpit:['Cockpit','Cockpit'],calendrier:['Calendrier','Calendario'],agenda:['Agenda','Agenda'],contacts:['Contacts','Contatti'],orgs:['Organisations','Organizzazioni'],pipeline:['Pipeline','Pipeline'],emailing:['Emailing','Emailing'],comms:['Comms','Comms'],projets:['Projets','Progetti'],taches:['Tâches','Attività'],rh:['HR / Employés','La mia scheda'],finances:['Finances','Finanze'],treso:['Trésorerie','Tesoreria'],pilotage:['Pilotage','Pilotage'],contenu:['Contenu','Contenuti'],guide:['Guide','Guida']},
+ nav:{cockpit:['Cockpit','Cockpit'],calendrier:['Calendrier','Calendario'],agenda:['Agenda','Agenda'],contacts:['Contacts','Contatti'],orgs:['Organisations','Organizzazioni'],pipeline:['Pipeline','Pipeline'],emailing:['Emailing','Emailing'],comms:['Comms','Comms'],projets:['Projets','Progetti'],taches:['Tâches','Attività'],rh:['HR / Employés','La mia scheda'],finances:['Finances','Finanze'],treso:['Trésorerie','Tesoreria'],pilotage:['Pilotage','Pilotage'],compta:['Compta','Contabilità'],contenu:['Contenu','Contenuti'],guide:['Guide','Guida']},
  grp:{accueil:['Accueil','Home'],crm:['CRM & Ventes','CRM & Vendite'],ops:['Opérations','Operazioni'],hr:['HR','Risorse Umane'],fin:['Finances','Finanze'],mkt:['Marketing','Marketing'],aide:['Aide','Aiuto']},
  s:{
   'Fermetures, événements & infos partagées':'Chiusure, eventi e info condivise',
@@ -419,7 +420,7 @@ async function boot(){
 }
 
 /* ───── RENDER ───── */
-const TITLES={cockpit:'Cockpit',calendrier:'Calendrier',rsvp:'RSVP',perso:'Perso',nws:'NWS',contacts:'Contacts',orgs:'Organisations',pipeline:'Pipeline',projets:'Projets',taches:'Tâches',finances:'Finances',treso:'Trésorerie',immobilier:'Immobilier',contenu:'Contenu',pilotage:'Pilotage RSVP',agenda:'Agenda',emailing:'Emailing groupé',comms:'Communications',guide:'Mode d’emploi'};
+const TITLES={cockpit:'Cockpit',calendrier:'Calendrier',rsvp:'RSVP',perso:'Perso',nws:'NWS',contacts:'Contacts',orgs:'Organisations',pipeline:'Pipeline',projets:'Projets',taches:'Tâches',finances:'Finances',treso:'Trésorerie',immobilier:'Immobilier',contenu:'Contenu',pilotage:'Pilotage RSVP',compta:'Compta (privé)',agenda:'Agenda',emailing:'Emailing groupé',comms:'Communications',guide:'Mode d’emploi'};
 const el=id=>document.getElementById(id);
 function render(){
   if(!IS_ADMIN && !EMP_VIEWS.includes(view)) view='calendrier';
@@ -436,6 +437,7 @@ function render(){
   if(view==='treso')return renderTreso();
   if(view==='contenu')return renderContenu();
   if(view==='pilotage')return renderPilotage();
+  if(view==='compta')return renderCompta();
   if(view==='emailing')return renderEmailing();
   if(view==='comms')return renderComms();
   if(view==='guide')return renderGuide();
@@ -1197,6 +1199,7 @@ let immoSub='isa';
 function frame(src){return `<iframe src="./${src}?v=${Date.now()}" style="width:100%;height:calc(100vh - 160px);border:1px solid var(--line);border-radius:14px;background:#0f1420"></iframe>`;}
 function renderContenu(){el('content').innerHTML=frame('vinotheque.html');}
 function renderPilotage(){el('content').innerHTML=frame('pilotage.html');}
+function renderCompta(){el('content').innerHTML=frame('compta.html');}
 function renderRH(){ if(IS_ADMIN){el('content').innerHTML=frame('rsvp-hr.html');} else {renderMaFiche();} }
 async function renderMaFiche(){
   el('content').innerHTML='<div class="empty">'+T('Chargement…')+'</div>';
@@ -1356,14 +1359,14 @@ async function renderCockpit(){
 }
 
 async function renderRsvp(){
-  const M={contacts:['👤','Contacts'],orgs:['🏢','Organisations'],pipeline:['📈','Pipeline'],projets:['🎯','Projets'],taches:['✅','Tâches'],rh:['👥','RH / Employés'],finances:['💶','Finances'],treso:['💰','Trésorerie'],contenu:['🎬','Contenu'],pilotage:['📊','Pilotage'],emailing:['📣','Emailing']};
+  const M={contacts:['👤','Contacts'],orgs:['🏢','Organisations'],pipeline:['📈','Pipeline'],projets:['🎯','Projets'],taches:['✅','Tâches'],rh:['👥','RH / Employés'],finances:['💶','Finances'],treso:['💰','Trésorerie'],contenu:['🎬','Contenu'],pilotage:['📊','Pilotage'],compta:['🧭','Compta'],emailing:['📣','Emailing']};
   const tiles=(keys,col)=>keys.map(function(k){return moduleTile(k,M[k][0],M[k][1],col);}).join('');
   el('content').innerHTML=pageHead('🍷','RSVP','CRM · Ventes · Opérations · Finances · Marketing')+
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px">'+
       famPanel('🤝','CRM & Ventes','var(--rsvp)',tiles(['contacts','orgs','pipeline'],'var(--rsvp)'))+
       famPanel('⚙️','Opérations','var(--immobilier)',tiles(['projets','taches'],'var(--immobilier)'))+
       famPanel('👥','HR','var(--rsvp)',tiles(['rh'],'var(--rsvp)'))+
-      famPanel('💶','Finances','var(--warn)',tiles(['finances','treso','pilotage'],'var(--warn)'))+
+      famPanel('💶','Finances','var(--warn)',tiles(['finances','treso','pilotage','compta'],'var(--warn)'))+
       famPanel('📣','Marketing','var(--nws)',tiles(['contenu','emailing'],'var(--nws)'))+
     '</div>';
 }
