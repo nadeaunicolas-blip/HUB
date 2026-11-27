@@ -128,6 +128,10 @@
   .side .nav:hover{background:rgba(255,255,255,.12);color:#fff;opacity:1}
   .side .nav.active{background:transparent;border-left:2px solid #fff;padding-left:11px;font-family:var(--vt-display);font-style:italic;font-weight:300;font-size:18px;line-height:1.15;color:#fff;opacity:1}
   .side .nav .ic{display:none}
+  .side .nav-lab{margin:12px 14px 3px 22px;padding-left:12px;font-family:var(--vt-label);font-weight:300;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#fff;opacity:.62}
+  .side .nav-ext{display:block;margin:0 14px 0 22px;padding:5px 10px 5px 12px;border-left:1px solid rgba(255,255,255,.28);font-family:var(--vt-display);font-style:italic;font-weight:300;font-size:16.5px;line-height:1.2;color:#fff;opacity:.9;text-decoration:none;cursor:pointer}
+  .side .nav-ext:hover{background:rgba(255,255,255,.12);opacity:1}
+  .side .nav-ext::after{content:" ↗";font-style:normal;font-size:11px;opacity:.7}
   .side #logout{margin:0;padding:14px 22px;border-left:0;border-top:1px solid rgba(255,255,255,.24);font-family:var(--vt-label);font-weight:300;font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.9}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
@@ -181,6 +185,7 @@
         <a class="nav" data-view="finances">Finances</a>
       </div></div>
       <div class="navgroup" data-grp="mkt"><button class="navhead" onclick="toggleGrp('mkt')">Marketing &amp; Contenu<span class="cop">Le Marketeur</span><span class="chev">›</span></button><div class="navitems">
+        <a class="nav" data-view="site">Site internet</a>
         <a class="nav" data-view="contenu">Contenu</a>
         <a class="nav" data-view="emailing">Emailing</a>
         <a class="nav" data-view="comms">Comms</a>
@@ -250,7 +255,7 @@ let tPers=null;
 const EMP_VIEWS=['calendrier','resa','planning','menage','rh','projets','taches','pilotage'];
 let LANG='fr';
 const I18N={
- nav:{cockpit:['Cockpit','Cockpit'],calendrier:['Calendrier','Calendario'],agenda:['Agenda','Agenda'],contacts:['Contacts','Contatti'],orgs:['Organisations','Organizzazioni'],pipeline:['Pipeline','Pipeline'],emailing:['Emailing','Emailing'],comms:['Comms','Comms'],projets:['Projets','Progetti'],taches:['Tâches','Attività'],rh:['HR / Employés','La mia scheda'],finances:['Finances','Finanze'],treso:['Trésorerie','Tesoreria'],pilotage:['Pilotage','Pilotage'],compta:['Compta','Contabilità'],contenu:['Contenu','Contenuti'],guide:['Guide','Guida'],resa:['Réservations','Prenotazioni'],planning:['Planning','Turni'],menage:['Ménage','Pulizie'],vendeur:['L’essentiel','L’essenziale'],perso:['Perso','Personale'],achats:['Achats & stock','Acquisti & stock']},
+ nav:{cockpit:['Cockpit','Cockpit'],calendrier:['Calendrier','Calendario'],agenda:['Agenda','Agenda'],contacts:['Contacts','Contatti'],orgs:['Organisations','Organizzazioni'],pipeline:['Pipeline','Pipeline'],emailing:['Emailing','Emailing'],comms:['Comms','Comms'],projets:['Projets','Progetti'],taches:['Tâches','Attività'],rh:['HR / Employés','La mia scheda'],finances:['Finances','Finanze'],treso:['Trésorerie','Tesoreria'],pilotage:['Pilotage','Pilotage'],compta:['Compta','Contabilità'],contenu:['Contenu','Contenuti'],guide:['Guide','Guida'],resa:['Réservations','Prenotazioni'],planning:['Planning','Turni'],menage:['Ménage','Pulizie'],vendeur:['L’essentiel','L’essenziale'],perso:['Perso','Personale'],site:['Site internet','Sito web'],achats:['Achats & stock','Acquisti & stock']},
  grp:{accueil:['Accueil','Home'],perso:['Perso','Personale'],expl:['Exploitation','Servizio'],ach:['Fournisseurs & Achats','Fornitori & Acquisti'],crm:['Commercial & CRM','Commerciale & CRM'],fin:['Compta & Fiscal','Contabilità & Fiscale'],mkt:['Marketing & Contenu','Marketing & Contenuti'],hr:['RH & Paie','HR & Paghe'],nws:['NWS','NWS'],aide:['Aide','Aiuto']},
  s:{
   'Fermetures, événements & infos partagées':'Chiusure, eventi e info condivise',
@@ -460,11 +465,12 @@ async function boot(){
     try{ cacheContacts=await sbAll('contacts?select=*&order=nom'); }catch(e){ cacheContacts=[]; }
   }
   await null;
+  if(IS_ADMIN)chargeAteliers();
   render();
 }
 
 /* ───── RENDER ───── */
-const TITLES={cockpit:'Cockpit',calendrier:'Calendrier',rsvp:'RSVP',perso:'Perso',nws:'NWS',contacts:'Contacts',orgs:'Organisations',pipeline:'Pipeline',projets:'Projets',taches:'Tâches',finances:'Finances',treso:'Trésorerie',immobilier:'Immobilier',contenu:'Contenu',pilotage:'Pilotage RSVP',compta:'Compta (privé)',agenda:'Agenda',emailing:'Emailing groupé',comms:'Communications',guide:'Mode d’emploi',resa:'Réservations',planning:'Planning',menage:'Ménage',vendeur:'L’essentiel commercial',achats:'Achats & stock'};
+const TITLES={cockpit:'Cockpit',calendrier:'Calendrier',rsvp:'RSVP',perso:'Perso',nws:'NWS',contacts:'Contacts',orgs:'Organisations',pipeline:'Pipeline',projets:'Projets',taches:'Tâches',finances:'Finances',treso:'Trésorerie',immobilier:'Immobilier',contenu:'Contenu',pilotage:'Pilotage RSVP',compta:'Compta (privé)',site:'Site internet',agenda:'Agenda',emailing:'Emailing groupé',comms:'Communications',guide:'Mode d’emploi',resa:'Réservations',planning:'Planning',menage:'Ménage',vendeur:'L’essentiel commercial',achats:'Achats & stock'};
 const el=id=>document.getElementById(id);
 function render(){
   if(!IS_ADMIN && !EMP_VIEWS.includes(view)) view='calendrier';
@@ -492,6 +498,7 @@ function render(){
   if(view==='rsvp')return renderRsvp();
   if(view==='nws')return renderNws();
   if(view==='perso')return renderPerso();
+  if(view==='site')return renderSite();
   if(view==='cockpit')return renderCockpit();
 }
 function initials(c){return ((c.prenom||'')[0]||'')+((c.nom||'')[0]||'')||'?';}
@@ -1431,6 +1438,38 @@ async function renderRsvp(){
       famPanel('','Marketing & Contenu','var(--nws)',tiles(['contenu','emailing'],'var(--nws)'))+
     '</div>';
 }
+
+/* Liens vers les chats et outils Claude : rangés dans la Caisse (kv_store « ateliers », lisible par Nico seul) */
+var ATELIERS=null;
+function _lienSur(u){return typeof u==='string'&&u.indexOf('https://claude.ai/')===0;}
+async function chargeAteliers(){
+  if(!IS_ADMIN)return;
+  if(!ATELIERS){try{var r=await sb('kv_store?key=eq.ateliers&select=value');ATELIERS=(r&&r[0]&&r[0].value)||{};}catch(e){ATELIERS={};}}
+  document.querySelectorAll('.navgroup').forEach(function(g){
+    var L=ATELIERS[g.getAttribute('data-grp')],box=g.querySelector('.navitems');
+    if(!Array.isArray(L)||!L.length||!box||box.querySelector('.nav-ext'))return;
+    var lab=document.createElement('div');lab.className='nav-lab';lab.textContent='Dans Claude';box.appendChild(lab);
+    L.forEach(function(x){if(!x||!_lienSur(x.u))return;var a=document.createElement('a');a.className='nav-ext';a.href=x.u;a.target='_blank';a.rel='noopener';a.textContent=String(x.t||'Ouvrir');box.appendChild(a);});
+  });
+}
+async function renderSite(){
+  const h=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  const lien=function(u,titre,sous,mot){return '<a href="'+h(u)+'" target="_blank" rel="noopener" style="display:block;border-top:1px solid var(--vt-rouge);padding:14px 0 6px;color:var(--text);text-decoration:none"><span style="display:block;font-family:var(--vt-display);font-weight:400;font-size:24px;line-height:1.15">'+titre+'</span><span style="display:block;color:var(--mut);font-size:13.5px;margin-top:4px">'+sous+'</span><span style="display:block;font-family:var(--vt-label);font-weight:300;font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-top:12px">'+(mot||'Ouvrir')+' →</span></a>';};
+  const titre=function(t,s){return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin:40px 0 0"><span style="font-family:var(--vt-display);font-weight:300;font-size:28px;line-height:1.15">'+t+'</span><span style="font-family:var(--vt-label);font-weight:300;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)">'+s+'</span></div>';};
+  const grille=function(x){return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:18px">'+x+'</div>';};
+  el('content').innerHTML=pageHead('','Site internet','rsvp-club.com · italien, anglais, français')+'<div id="sitec"><div class="empty">Chargement…</div></div>';
+  await chargeAteliers();
+  const chat=(ATELIERS&&ATELIERS.site&&_lienSur(ATELIERS.site.chat))?ATELIERS.site.chat:'';
+  let ev=[];try{ev=await sb('prenotazioni?evento=is.true&stato=not.in.(annulee,noshow)&data=gte.'+_isoLocal(new Date())+'&select=data,ora,evento_nome,privatizzazione&order=data.asc,ora.asc');}catch(e){}
+  const S='https://rsvp-club.com';
+  el('sitec').innerHTML=titre('Travailler sur le site','le chat qui le gère')+
+    grille((chat?lien(chat,'Master Site internet','Textes, pages, soirées, référencement : tout se demande ici.','Ouvrir le chat'):'<div class="empty">Lien du chat introuvable.</div>')+lien(S+'/','rsvp-club.com','Le site en ligne, tel que les clients le voient.','Voir le site'))+
+    titre('Les pages','elles s’ouvrent sur le site')+
+    grille(lien(S+'/calendario-eventi-2026/','Calendario eventi','Dégustations, masterclass et soirées à thème.')+lien(S+'/natale-2026/','Natale 2026','Les coffrets et cadeaux d’entreprise.')+lien(S+'/location/','Location','Privatisation de la Vinothèque.')+lien(S+'/contact/','Contatti','Téléphone, visio et formulaire de contact.'))+
+    titre('Soirées à venir dans la Caisse',ev.length+(ev.length>1?' soirées':' soirée')+' · à comparer avec le Calendario du site')+
+    (ev.length?ev.map(function(e){var d=new Date(e.data+'T12:00:00');return '<div style="display:grid;grid-template-columns:200px 70px 1fr;gap:16px;align-items:baseline;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07)"><span style="font-family:var(--vt-display);font-weight:300;font-size:20px">'+h(d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+'</span><span style="color:var(--mut)">'+h(String(e.ora||'').slice(0,5))+'</span><span style="font-family:var(--vt-display);font-weight:400;font-size:20px">'+h(e.evento_nome||'Événement')+(e.privatizzazione?' <span style="font-family:var(--vt-label);font-weight:300;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)">privé</span>':'')+'</span></div>';}).join(''):'<div class="empty">Aucune soirée saisie.</div>');
+}
+function _isoLocal(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 
 async function renderPerso(){
   const h=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
