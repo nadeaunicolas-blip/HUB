@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L'essentiel commercial — HUB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Oswald:wght@200;300;400&family=Inter:wght@300;400&display=swap">
+<style>
+:root{--bg:#231F20;--line:#4a4445;--text:#F1F1F1;--mut:#b9b2b3;--mut2:#8e8788;--rouge:#BF1E2E;
+--display:'Cormorant Garamond',Georgia,serif;--label:'Oswald','Helvetica Neue',Arial,sans-serif;--texte:'Inter','Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:300 14.5px/1.5 var(--texte)}
+body{padding:22px 24px 70px}
+h1{font:300 34px/1.1 var(--display);margin:0}
+h2{font:300 28px/1.15 var(--display);margin:46px 0 0;padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+h2 span{font:300 11px/1.4 var(--label);letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.sous{font:300 11px/1.4 var(--label);letter-spacing:.22em;text-transform:uppercase;color:var(--mut);margin-top:8px}
+.tete{padding-bottom:18px;border-bottom:1px solid var(--rouge)}
+#msg{padding:36px 0;color:var(--mut)}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:0;border-bottom:1px solid var(--line)}
+.chiffres div{padding:22px 18px 20px 0;border-right:1px solid rgba(255,255,255,.08);margin-right:18px}
+.chiffres div:last-child{border-right:0;margin-right:0}
+.chiffres b{display:block;font:300 44px/1 var(--display)}
+.chiffres span{display:block;font:300 11px/1.5 var(--label);letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin-top:10px}
+.lig{display:grid;grid-template-columns:92px minmax(150px,1.1fr) 96px 96px minmax(180px,2fr);gap:16px;align-items:baseline;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.lig .q{font:300 21px/1.1 var(--display)}
+.lig .q.tard{color:var(--rouge)}
+.lig .q small{display:block;font:300 10px/1.5 var(--label);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.lig .s{font:400 20px/1.15 var(--display)}
+.lig .s small{display:block;font:300 13px/1.4 var(--texte);color:var(--mut);margin-top:3px}
+.lig .s small a{color:var(--mut);text-decoration:none}
+.lig .m{font:300 21px/1.1 var(--display);text-align:right;white-space:nowrap}
+.lig .a{color:var(--mut);font-size:13.5px}
+.et{font:300 10.5px/1 var(--label);letter-spacing:.18em;text-transform:uppercase;padding:5px 8px;border:1px solid var(--line);display:inline-block;color:var(--mut);white-space:nowrap}
+.et.offre{border-color:var(--rouge);background:var(--rouge);color:#fff}
+.et.signe{border-color:var(--text);color:var(--text)}
+.pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:18px}
+.col-t{font:300 11px/1.4 var(--label);letter-spacing:.2em;text-transform:uppercase;color:var(--mut);border-top:1px solid var(--rouge);padding-top:10px}
+.col-t b{display:block;font:300 30px/1.1 var(--display);letter-spacing:0;color:var(--text);text-transform:none;margin-top:4px}
+.carte{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07);font:400 18px/1.2 var(--display)}
+.carte small{display:block;font:300 12.5px/1.4 var(--texte);color:var(--mut);margin-top:2px}
+.vide{color:var(--mut);padding:16px 0}
+@media (max-width:860px){
+  body{padding:16px 16px 60px}
+  .chiffres{grid-template-columns:repeat(2,1fr)}
+  .chiffres b{font-size:36px}
+  .lig{grid-template-columns:80px 1fr auto;gap:6px 12px}
+  .lig .a{grid-column:1 / span 3}
+  .lig .e{grid-column:2}
+  .pipe{grid-template-columns:1fr 1fr}
+}
+.dans h1{display:none}.dans .sous{margin-top:0}
+</style>
+<script>if(window.self!==window.top)document.documentElement.className='dans';</script>
+</head>
+<body>
+<div class="tete"><h1>L’essentiel <i>commercial</i></h1><div class="sous" id="sous">Privé · Nico</div></div>
+<div id="msg">Chargement…</div>
+<div id="vue"></div>
+<script>
+/* Page « L'essentiel » du Vendeur : relances, contacts chauds, deals de Noël, pipe.
+   Lit la copie de MASTER CRM déposée dans la Caisse (miroir_master_crm, lisible par l'admin seulement). */
+(async function(){
+  var U='https://rdursbdlxaxrwafyyqwv.supabase.co';
+  var ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkdXJzYmRseGF4cndhZnl5cXd2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxNDc4NzQsImV4cCI6MjEwMDcyMzg3NH0.4wxwNnPbWsp_KVgH7GanEpKxKpg7imxyuvkDoB2UJiY';
+  var msg=document.getElementById('msg'),vue=document.getElementById('vue');
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function eur(n){return (Math.round(+n||0)).toLocaleString('fr-FR')+' €';}
+  function jm(s){if(!s)return '';var p=String(s).slice(0,10).split('-');return p[2]+'/'+p[1];}
+  function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  var tk=null; try{tk=JSON.parse(localStorage.getItem('hub_session')||'{}').access_token;}catch(e){}
+  var L;
+  try{
+    if(!tk) throw new Error('401');
+    var r=await fetch(U+'/rest/v1/miroir_master_crm?kind=eq.deal&select=source_id,synced_at,data',{headers:{apikey:ANON,Authorization:'Bearer '+tk},cache:'no-store'});
+    if(r.status===401) throw new Error('401');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    L=await r.json();
+  }catch(e){msg.textContent=e.message==='401'?'Session expirée. Recharge le HUB puis reviens sur cette page.':'Lecture impossible ('+e.message+').';return;}
+  if(!L.length){msg.textContent='Rien à afficher. Cette page est réservée à Nico.';return;}
+  msg.hidden=true;
+
+  var AUJ=iso(new Date()), il14=iso(new Date(Date.now()-14*864e5));
+  var maj=L.reduce(function(m,x){return x.synced_at>m?x.synced_at:m;},'');
+  document.getElementById('sous').textContent='Privé · Nico · copie de Master CRM du '+new Date(maj).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  var D=L.map(function(x){var d=x.data||{};
+    var h=(d.historique||[]).slice().sort(function(a,b){return String(a.date||'')+String(a.heure||'')<String(b.date||'')+String(b.heure||'')?-1:1;});
+    var der=h[h.length-1]||null;
+    var entrant=null; for(var i=h.length-1;i>=0;i--){if(!/^\s*nico\b/i.test(String(h[i].qui||''))){entrant=h[i];break;}}
+    return {id:x.source_id,soc:d.societe||d.entreprise||d.contact||x.source_id,contact:d.contact||'',email:d.email||'',tel:d.tel||d.telephone||'',etape:d.etape||'lead',
+      montant:+d.montant||0,natale:d.natale===true||d.natale==='true',relance:d.relance||'',action:d.action||'',qta:d.qta||'',raison:d.perduRaison||'',der:der,entrant:entrant};});
+  var ET={lead:'Lead',rdv:'Rendez-vous',offre:'Offre',signe:'Signé',perdu:'Perdu'};
+  var ouverts=D.filter(function(d){return d.etape!=='signe'&&d.etape!=='perdu';});
+  var noel=D.filter(function(d){return d.natale;});
+  function somme(a){return a.reduce(function(s,d){return s+d.montant;},0);}
+  function de(a,e){return a.filter(function(d){return d.etape===e;});}
+  function qui(d){var c=[esc(d.contact)];if(d.email)c.push('<a href="mailto:'+esc(d.email)+'">'+esc(d.email)+'</a>');if(d.tel)c.push('<a href="tel:'+esc(String(d.tel).replace(/[^+\d]/g,''))+'">'+esc(d.tel)+'</a>');return c.filter(Boolean).join(' · ');}
+  function ligne(d,gauche){return '<div class="lig"><div class="q'+(gauche.tard?' tard':'')+'">'+esc(gauche.t)+(gauche.s?'<small>'+esc(gauche.s)+'</small>':'')+'</div>'+
+    '<div class="s">'+esc(d.soc)+'<small>'+qui(d)+'</small></div>'+
+    '<div class="e"><span class="et '+esc(d.etape)+'">'+esc(ET[d.etape]||d.etape)+'</span></div>'+
+    '<div class="m">'+(d.montant?eur(d.montant):'')+'</div>'+
+    '<div class="a">'+esc(gauche.txt)+'</div></div>';}
+
+  var h='';
+  var signesN=de(noel,'signe'), offresN=de(noel,'offre'), enRetard=ouverts.filter(function(d){return d.relance&&d.relance<=AUJ;});
+  h+='<div class="chiffres">'+
+    '<div><b>'+eur(somme(signesN))+'</b><span>Noël signé · '+signesN.length+(signesN.length>1?' deals':' deal')+'</span></div>'+
+    '<div><b>'+eur(somme(offresN))+'</b><span>Noël en offre · '+offresN.length+(offresN.length>1?' deals':' deal')+'</span></div>'+
+    '<div><b>'+ouverts.length+'</b><span>Deals ouverts · '+eur(somme(ouverts))+'</span></div>'+
+    '<div><b>'+enRetard.length+'</b><span>Relances à faire aujourd’hui ou en retard</span></div></div>';
+
+  var rel=ouverts.slice().sort(function(a,b){return (a.relance||'9999')<(b.relance||'9999')?-1:1;});
+  h+='<h2>À relancer<span>'+rel.length+' deals ouverts, par date de relance</span></h2>'+(rel.length?rel.map(function(d){
+    return ligne(d,{t:d.relance?jm(d.relance):'—',s:d.relance?(d.relance<AUJ?'en retard':(d.relance===AUJ?'aujourd’hui':'')):'sans date',tard:d.relance&&d.relance<=AUJ,txt:d.action});}).join(''):'<div class="vide">Aucun deal ouvert.</div>');
+
+  var chauds=D.filter(function(d){return d.etape!=='perdu'&&d.entrant&&String(d.entrant.date||'')>=il14;}).sort(function(a,b){return a.entrant.date<b.entrant.date?1:-1;});
+  h+='<h2>Contacts chauds<span>ils t’ont écrit ou parlé dans les 14 derniers jours</span></h2>'+(chauds.length?chauds.map(function(d){
+    return ligne(d,{t:jm(d.entrant.date),s:d.entrant.canal||'',txt:(d.entrant.qui?d.entrant.qui+' : ':'')+(d.entrant.resume||'')});}).join(''):'<div class="vide">Personne n’a répondu sur un deal en cours depuis 14 jours.</div>');
+
+  var ordre={signe:0,offre:1,rdv:2,lead:3,perdu:4};
+  var nv=noel.filter(function(d){return d.etape!=='perdu';}).sort(function(a,b){return (ordre[a.etape]-ordre[b.etape])||(b.montant-a.montant);});
+  var np=de(noel,'perdu');
+  h+='<h2>Deals de Noël<span>'+nv.length+' vivants · '+np.length+' perdus ('+eur(somme(np))+')</span></h2>'+(nv.length?nv.map(function(d){
+    return ligne(d,{t:d.qta?String(d.qta):'—',s:d.qta?'coffrets':'',txt:d.action});}).join(''):'<div class="vide">Aucun deal de Noël vivant.</div>');
+
+  h+='<h2>Le pipe<span>tous les deals, par étape</span></h2><div class="pipe">'+['lead','rdv','offre','signe'].map(function(e){var a=de(D,e).sort(function(x,y){return y.montant-x.montant;});
+    return '<div><div class="col-t">'+ET[e]+' · '+a.length+'<b>'+eur(somme(a))+'</b></div>'+a.map(function(d){return '<div class="carte">'+esc(d.soc)+'<small>'+(d.montant?eur(d.montant)+' · ':'')+esc(d.contact)+'</small></div>';}).join('')+'</div>';}).join('')+'</div>';
+  var perdus=de(D,'perdu');
+  h+='<h2>Perdus<span>'+perdus.length+' deals · '+eur(somme(perdus))+'</span></h2>'+perdus.map(function(d){return ligne(d,{t:'—',s:'',txt:d.raison||d.action});}).join('');
+  vue.innerHTML=h;
+})();
+</script>
+</body>
+</html>
