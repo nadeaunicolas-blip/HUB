@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HUB — Nico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Oswald:wght@200;300;400&family=Inter:wght@300;400;600&display=swap">
 <style>
   :root{
     --bg:#111110;--surface:#1a1a19;--surface2:#212120;--line:#333330;
     --text:#fff;--mut:#c3c2b7;--mut2:#8a897f;
-    --rsvp:#3987e5;--nws:#d95926;--immobilier:#199e70;--perso:#8a897f;
-    --good:#31c48d;--warn:#e0a415;--crit:#e66767;--accent:#3987e5;
+    --rsvp:#BF1E2E;--nws:#d95926;--immobilier:#199e70;--perso:#8a897f;
+    --good:#31c48d;--warn:#e0a415;--crit:#e66767;--accent:#BF1E2E;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
@@ -96,9 +98,29 @@
   #cal .fc a,#cal .fc .fc-col-header-cell-cushion,#cal .fc .fc-daygrid-day-number,#cal .fc .fc-list-day-text,#cal .fc .fc-list-event-time,#cal .fc .fc-timegrid-slot-label-cushion{color:#c3c2b7!important;text-decoration:none}
   #cal .fc .fc-toolbar-title{color:#fff;font-size:18px}
   #cal .fc .fc-button{background:#1a1a19;border:1px solid #333330;color:#fff;text-transform:capitalize;box-shadow:none}
-  #cal .fc .fc-button-primary:not(:disabled).fc-button-active,#cal .fc .fc-button-primary:not(:disabled):active{background:#3987e5;border-color:#3987e5}
-  #cal .fc-event{background:#3987e5;border-color:#3987e5;color:#fff;font-size:12px;padding:1px 3px;cursor:pointer}
+  #cal .fc .fc-button-primary:not(:disabled).fc-button-active,#cal .fc .fc-button-primary:not(:disabled):active{background:#BF1E2E;border-color:#BF1E2E}
+  #cal .fc-event{background:#BF1E2E;border-color:#BF1E2E;color:#fff;font-size:12px;padding:1px 3px;cursor:pointer}
   @media(max-width:600px){#cal .fc-toolbar.fc-header-toolbar{flex-direction:column;gap:8px}}
+  /* ── Charte Vinothèque · RSVP Club (27/11/2026) ── */
+  :root{--bg:#231F20;--surface:#2b2627;--surface2:#353031;--line:#4a4445;--text:#F1F1F1;--mut:#d3cdcd;--mut2:#9c9596;--rsvp:#BF1E2E;--accent:#BF1E2E;--vt-rouge:#BF1E2E;--vt-display:'Cormorant Garamond',Georgia,serif;--vt-label:'Oswald','Helvetica Neue',Arial,sans-serif;--vt-texte:'Inter','Helvetica Neue',Arial,sans-serif}
+  html,body{font-family:var(--vt-texte)}
+  h1,.head h2{font-family:var(--vt-display);font-weight:300;letter-spacing:0}
+  .head h2{font-size:34px;line-height:1.1}
+  .btn{border-radius:0;font-family:var(--vt-label);font-weight:400;letter-spacing:.14em;text-transform:uppercase}
+  .side{background:var(--vt-rouge);border-right:0;padding:24px 0 0;gap:0}
+  .brand{font-family:var(--vt-display);font-weight:300;font-size:32px;line-height:1;color:#fff;padding:0 22px 22px}
+  .brand small{font-family:var(--vt-display);font-style:italic;font-weight:300;font-size:21px;color:#fff;opacity:.82}
+  .navgroup{border:0;border-top:1px solid rgba(255,255,255,.24);border-radius:0;margin:0;background:transparent;overflow:visible}
+  .navhead{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;padding:14px 22px 13px;font-family:var(--vt-label);font-weight:300;font-size:12px;line-height:1.35;letter-spacing:.22em;text-transform:uppercase;color:#fff}
+  .navhead:hover,.navgroup.open .navhead{color:#fff}
+  .navhead .cop{grid-column:1;margin-top:2px;font-family:var(--vt-display);font-style:italic;font-weight:300;font-size:15.5px;line-height:1.2;letter-spacing:0;text-transform:none;opacity:.8}
+  .navhead .chev{grid-column:2;grid-row:1 / span 2;font-size:14px;color:#fff;opacity:.7}
+  .navitems{padding:0 0 12px}
+  .side .nav{border-radius:0;margin:0 14px 0 22px;padding:7px 10px 7px 12px;border-left:1px solid rgba(255,255,255,.28);font-family:var(--vt-texte);font-weight:300;font-size:14.5px;color:#fff;opacity:.84}
+  .side .nav:hover{background:rgba(255,255,255,.12);color:#fff;opacity:1}
+  .side .nav.active{background:transparent;border-left:2px solid #fff;padding-left:11px;font-family:var(--vt-display);font-style:italic;font-weight:300;font-size:18px;line-height:1.15;color:#fff;opacity:1}
+  .side .nav .ic{display:none}
+  .side #logout{margin:0;padding:14px 22px;border-left:0;border-top:1px solid rgba(255,255,255,.24);font-family:var(--vt-label);font-weight:300;font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.9}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/locales-all.global.min.js"></script>
@@ -130,29 +152,30 @@
         <a class="nav active" data-view="cockpit">Cockpit</a>
         <a class="nav" data-view="calendrier">Calendrier</a>
         <a class="nav" data-view="agenda">Agenda</a>
-      </div></div>
-      <div class="navgroup" data-grp="crm"><button class="navhead" onclick="toggleGrp('crm')">CRM &amp; Ventes<span class="chev">›</span></button><div class="navitems">
-        <a class="nav" data-view="contacts">Contacts</a>
-        <a class="nav" data-view="orgs">Organisations</a>
-        <a class="nav" data-view="pipeline">Pipeline</a>
-        <a class="nav" data-view="emailing">Emailing</a>
-        <a class="nav" data-view="comms">Comms</a>
-      </div></div>
-      <div class="navgroup" data-grp="ops"><button class="navhead" onclick="toggleGrp('ops')">Opérations<span class="chev">›</span></button><div class="navitems">
         <a class="nav" data-view="projets">Projets</a>
         <a class="nav" data-view="taches">Tâches</a>
       </div></div>
-      <div class="navgroup" data-grp="hr"><button class="navhead" onclick="toggleGrp('hr')">HR<span class="chev">›</span></button><div class="navitems">
-        <a class="nav" data-view="rh">HR / Employés</a>
+      <div class="navgroup" data-grp="crm"><button class="navhead" onclick="toggleGrp('crm')">Commercial &amp; CRM<span class="cop">Le Vendeur</span><span class="chev">›</span></button><div class="navitems">
+        <a class="nav" data-view="contacts">Contacts</a>
+        <a class="nav" data-view="orgs">Organisations</a>
+        <a class="nav" data-view="pipeline">Pipeline</a>
       </div></div>
-      <div class="navgroup" data-grp="fin"><button class="navhead" onclick="toggleGrp('fin')">Finances<span class="chev">›</span></button><div class="navitems">
-        <a class="nav" data-view="finances">Finances</a>
+      <div class="navgroup" data-grp="fin"><button class="navhead" onclick="toggleGrp('fin')">Compta &amp; Fiscal<span class="cop">Le Comptable</span><span class="chev">›</span></button><div class="navitems">
+        <a class="nav" data-view="compta">Compta</a>
         <a class="nav" data-view="treso">Trésorerie</a>
         <a class="nav" data-view="pilotage">Pilotage</a>
-        <a class="nav" data-view="compta">Compta</a>
+        <a class="nav" data-view="finances">Finances</a>
       </div></div>
-      <div class="navgroup" data-grp="mkt"><button class="navhead" onclick="toggleGrp('mkt')">Marketing<span class="chev">›</span></button><div class="navitems">
+      <div class="navgroup" data-grp="mkt"><button class="navhead" onclick="toggleGrp('mkt')">Marketing &amp; Contenu<span class="cop">Le Marketeur</span><span class="chev">›</span></button><div class="navitems">
         <a class="nav" data-view="contenu">Contenu</a>
+        <a class="nav" data-view="emailing">Emailing</a>
+        <a class="nav" data-view="comms">Comms</a>
+      </div></div>
+      <div class="navgroup" data-grp="hr"><button class="navhead" onclick="toggleGrp('hr')">RH &amp; Paie<span class="cop">Le Consultant Travail</span><span class="chev">›</span></button><div class="navitems">
+        <a class="nav" data-view="rh">HR / Employés</a>
+      </div></div>
+      <div class="navgroup" data-grp="nws"><button class="navhead" onclick="toggleGrp('nws')">NWS<span class="cop">Le Négociant</span><span class="chev">›</span></button><div class="navitems">
+        <a class="nav" data-view="nws">NWS</a>
       </div></div>
       <div class="navgroup" data-grp="aide"><button class="navhead" onclick="toggleGrp('aide')">Aide<span class="chev">›</span></button><div class="navitems">
         <a class="nav" data-view="guide">Guide</a>
@@ -208,7 +231,7 @@ const EMP_VIEWS=['calendrier','rh','projets','taches','pilotage'];
 let LANG='fr';
 const I18N={
  nav:{cockpit:['Cockpit','Cockpit'],calendrier:['Calendrier','Calendario'],agenda:['Agenda','Agenda'],contacts:['Contacts','Contatti'],orgs:['Organisations','Organizzazioni'],pipeline:['Pipeline','Pipeline'],emailing:['Emailing','Emailing'],comms:['Comms','Comms'],projets:['Projets','Progetti'],taches:['Tâches','Attività'],rh:['HR / Employés','La mia scheda'],finances:['Finances','Finanze'],treso:['Trésorerie','Tesoreria'],pilotage:['Pilotage','Pilotage'],compta:['Compta','Contabilità'],contenu:['Contenu','Contenuti'],guide:['Guide','Guida']},
- grp:{accueil:['Accueil','Home'],crm:['CRM & Ventes','CRM & Vendite'],ops:['Opérations','Operazioni'],hr:['HR','Risorse Umane'],fin:['Finances','Finanze'],mkt:['Marketing','Marketing'],aide:['Aide','Aiuto']},
+ grp:{accueil:['Accueil','Home'],crm:['Commercial & CRM','Commerciale & CRM'],fin:['Compta & Fiscal','Contabilità & Fiscale'],mkt:['Marketing & Contenu','Marketing & Contenuti'],hr:['RH & Paie','HR & Paghe'],nws:['NWS','NWS'],aide:['Aide','Aiuto']},
  s:{
   'Fermetures, événements & infos partagées':'Chiusure, eventi e info condivise',
   'Fermeture':'Chiusura','Événement':'Evento','Info':'Info','+ Ajouter':'+ Aggiungi',
@@ -526,7 +549,7 @@ function drawContacts(){
       <div class="tags">
         ${(function(){var e=!!(c.email&&c.email.trim()),t=!!(c.telephone&&c.telephone.trim());
           if(e&&t)return '<span class="tg" style="background:#31c48d22;color:var(--good)">email+tél</span>';
-          if(e)return '<span class="tg" style="background:#3987e522;color:var(--rsvp)">email</span>';
+          if(e)return '<span class="tg" style="background:#BF1E2E22;color:var(--rsvp)">email</span>';
           if(t)return '<span class="tg" style="background:#d9592622;color:var(--nws)">tél seul</span>';
           return '';})()}
         ${(function(){var s=waStatus(c);if(!s)return '';var col=s==='optin'?'var(--good)':s==='contacte'?'var(--warn)':'var(--mut2)';return '<span class="tg" style="background:'+col+'22;color:'+col+'">WA: '+WA_LABEL[s]+'</span>';})()}
@@ -1327,7 +1350,7 @@ async function renderCockpit(){
       '<div style="position:relative;padding:24px 24px 32px" onclick="event.stopPropagation()">'+
         '<div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#e7e6dd;font-weight:700;margin:0 6px 14px">Tes univers</div>'+
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">'+
-          '<a onclick="nav(\'rsvp\')">'+uni('var(--rsvp)','🍷','RSVP','CRM & Ventes · Opérations · Finances · Marketing')+'</a>'+
+          '<a onclick="nav(\'rsvp\')">'+uni('var(--rsvp)','🍷','RSVP','Commercial & CRM · Compta & Fiscal · Marketing & Contenu · RH & Paie')+'</a>'+
           '<a onclick="nav(\'nws\')">'+uni('var(--nws)','🍇','NWS','Import & négoce — à venir')+'</a>'+
         '</div>'+
       '</div>'+
@@ -1361,13 +1384,13 @@ async function renderCockpit(){
 async function renderRsvp(){
   const M={contacts:['👤','Contacts'],orgs:['🏢','Organisations'],pipeline:['📈','Pipeline'],projets:['🎯','Projets'],taches:['✅','Tâches'],rh:['👥','RH / Employés'],finances:['💶','Finances'],treso:['💰','Trésorerie'],contenu:['🎬','Contenu'],pilotage:['📊','Pilotage'],compta:['🧭','Compta'],emailing:['📣','Emailing']};
   const tiles=(keys,col)=>keys.map(function(k){return moduleTile(k,M[k][0],M[k][1],col);}).join('');
-  el('content').innerHTML=pageHead('🍷','RSVP','CRM · Ventes · Opérations · Finances · Marketing')+
+  el('content').innerHTML=pageHead('🍷','RSVP','Commercial & CRM · Compta & Fiscal · Marketing & Contenu · RH & Paie')+
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px">'+
-      famPanel('🤝','CRM & Ventes','var(--rsvp)',tiles(['contacts','orgs','pipeline'],'var(--rsvp)'))+
-      famPanel('⚙️','Opérations','var(--immobilier)',tiles(['projets','taches'],'var(--immobilier)'))+
-      famPanel('👥','HR','var(--rsvp)',tiles(['rh'],'var(--rsvp)'))+
-      famPanel('💶','Finances','var(--warn)',tiles(['finances','treso','pilotage','compta'],'var(--warn)'))+
-      famPanel('📣','Marketing','var(--nws)',tiles(['contenu','emailing'],'var(--nws)'))+
+      famPanel('🤝','Commercial & CRM','var(--rsvp)',tiles(['contacts','orgs','pipeline'],'var(--rsvp)'))+
+      famPanel('⚙️','Projets & Tâches','var(--immobilier)',tiles(['projets','taches'],'var(--immobilier)'))+
+      famPanel('👥','RH & Paie','var(--rsvp)',tiles(['rh'],'var(--rsvp)'))+
+      famPanel('💶','Compta & Fiscal','var(--warn)',tiles(['finances','treso','pilotage','compta'],'var(--warn)'))+
+      famPanel('📣','Marketing & Contenu','var(--nws)',tiles(['contenu','emailing'],'var(--nws)'))+
     '</div>';
 }
 
