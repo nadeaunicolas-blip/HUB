@@ -194,6 +194,9 @@
       <div class="navgroup" data-grp="nws"><button class="navhead" onclick="toggleGrp('nws')">NWS<span class="cop">Le Négociant</span><span class="chev">›</span></button><div class="navitems">
         <a class="nav" data-view="nws">NWS</a>
       </div></div>
+      <div class="navgroup" data-grp="perso"><button class="navhead" onclick="toggleGrp('perso')">Perso<span class="cop">Nico</span><span class="chev">›</span></button><div class="navitems">
+        <a class="nav" data-view="perso">Perso</a>
+      </div></div>
       <div class="navgroup" data-grp="aide"><button class="navhead" onclick="toggleGrp('aide')">Aide<span class="chev">›</span></button><div class="navitems">
         <a class="nav" data-view="guide">Guide</a>
       </div></div>
@@ -247,8 +250,8 @@ let tPers=null;
 const EMP_VIEWS=['calendrier','resa','planning','menage','rh','projets','taches','pilotage'];
 let LANG='fr';
 const I18N={
- nav:{cockpit:['Cockpit','Cockpit'],calendrier:['Calendrier','Calendario'],agenda:['Agenda','Agenda'],contacts:['Contacts','Contatti'],orgs:['Organisations','Organizzazioni'],pipeline:['Pipeline','Pipeline'],emailing:['Emailing','Emailing'],comms:['Comms','Comms'],projets:['Projets','Progetti'],taches:['Tâches','Attività'],rh:['HR / Employés','La mia scheda'],finances:['Finances','Finanze'],treso:['Trésorerie','Tesoreria'],pilotage:['Pilotage','Pilotage'],compta:['Compta','Contabilità'],contenu:['Contenu','Contenuti'],guide:['Guide','Guida'],resa:['Réservations','Prenotazioni'],planning:['Planning','Turni'],menage:['Ménage','Pulizie'],vendeur:['L’essentiel','L’essenziale'],achats:['Achats & stock','Acquisti & stock']},
- grp:{accueil:['Accueil','Home'],expl:['Exploitation','Servizio'],ach:['Fournisseurs & Achats','Fornitori & Acquisti'],crm:['Commercial & CRM','Commerciale & CRM'],fin:['Compta & Fiscal','Contabilità & Fiscale'],mkt:['Marketing & Contenu','Marketing & Contenuti'],hr:['RH & Paie','HR & Paghe'],nws:['NWS','NWS'],aide:['Aide','Aiuto']},
+ nav:{cockpit:['Cockpit','Cockpit'],calendrier:['Calendrier','Calendario'],agenda:['Agenda','Agenda'],contacts:['Contacts','Contatti'],orgs:['Organisations','Organizzazioni'],pipeline:['Pipeline','Pipeline'],emailing:['Emailing','Emailing'],comms:['Comms','Comms'],projets:['Projets','Progetti'],taches:['Tâches','Attività'],rh:['HR / Employés','La mia scheda'],finances:['Finances','Finanze'],treso:['Trésorerie','Tesoreria'],pilotage:['Pilotage','Pilotage'],compta:['Compta','Contabilità'],contenu:['Contenu','Contenuti'],guide:['Guide','Guida'],resa:['Réservations','Prenotazioni'],planning:['Planning','Turni'],menage:['Ménage','Pulizie'],vendeur:['L’essentiel','L’essenziale'],perso:['Perso','Personale'],achats:['Achats & stock','Acquisti & stock']},
+ grp:{accueil:['Accueil','Home'],perso:['Perso','Personale'],expl:['Exploitation','Servizio'],ach:['Fournisseurs & Achats','Fornitori & Acquisti'],crm:['Commercial & CRM','Commerciale & CRM'],fin:['Compta & Fiscal','Contabilità & Fiscale'],mkt:['Marketing & Contenu','Marketing & Contenuti'],hr:['RH & Paie','HR & Paghe'],nws:['NWS','NWS'],aide:['Aide','Aiuto']},
  s:{
   'Fermetures, événements & infos partagées':'Chiusure, eventi e info condivise',
   'Fermeture':'Chiusura','Événement':'Evento','Info':'Info','+ Ajouter':'+ Aggiungi',
@@ -488,6 +491,7 @@ function render(){
   if(view==='agenda')return renderAgenda();
   if(view==='rsvp')return renderRsvp();
   if(view==='nws')return renderNws();
+  if(view==='perso')return renderPerso();
   if(view==='cockpit')return renderCockpit();
 }
 function initials(c){return ((c.prenom||'')[0]||'')+((c.nom||'')[0]||'')||'?';}
@@ -1383,6 +1387,7 @@ async function renderCockpit(){
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">'+
           '<a onclick="nav(\'rsvp\')">'+uni('var(--rsvp)','','RSVP','Exploitation · Commercial & CRM · Compta & Fiscal · Marketing & Contenu · RH & Paie · Achats')+'</a>'+
           '<a onclick="nav(\'nws\')">'+uni('var(--nws)','','NWS','Import & négoce — à venir')+'</a>'+
+          '<a onclick="nav(\'perso\')">'+uni('var(--perso)','','Perso','Immobilier · Trésorerie perso · Projets de vie')+'</a>'+
         '</div>'+
       '</div>'+
     '</div>'+
@@ -1425,6 +1430,25 @@ async function renderRsvp(){
       famPanel('','Compta & Fiscal','var(--warn)',tiles(['finances','treso','pilotage','compta'],'var(--warn)'))+
       famPanel('','Marketing & Contenu','var(--nws)',tiles(['contenu','emailing'],'var(--nws)'))+
     '</div>';
+}
+
+async function renderPerso(){
+  const h=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  const ST={idee:'Idée',en_cours:'En cours',en_pause:'En pause',termine:'Terminé',abandonne:'Abandonné'};
+  const lien=function(id,titre,sous){return '<a href="https://claude.ai/artifact/'+id+'" target="_blank" rel="noopener" style="display:block;border-top:1px solid var(--vt-rouge);padding:14px 0 6px;color:var(--text);text-decoration:none"><span style="display:block;font-family:var(--vt-display);font-weight:400;font-size:24px;line-height:1.15">'+titre+'</span><span style="display:block;color:var(--mut);font-size:13.5px;margin-top:4px">'+sous+'</span><span style="display:block;font-family:var(--vt-label);font-weight:300;font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-top:12px">Ouvrir →</span></a>';};
+  const titre=function(t,s){return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin:40px 0 0"><span style="font-family:var(--vt-display);font-weight:300;font-size:28px;line-height:1.15">'+t+'</span><span style="font-family:var(--vt-label);font-weight:300;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)">'+s+'</span></div>';};
+  el('content').innerHTML=pageHead('','Perso','Privé · Nico')+'<div id="persoc"><div class="empty">Chargement…</div></div>';
+  let ps=[];try{ps=await sb('projets?pilier=in.(perso,immobilier)&select=id,nom,pilier,statut,description,avancement,date_echeance&order=nom.asc');}catch(e){}
+  const bloc=function(pil){var L=ps.filter(function(p){return p.pilier===pil;});
+    return L.length?L.map(function(p){return '<div style="display:grid;grid-template-columns:minmax(180px,1.2fr) 110px minmax(160px,2fr);gap:16px;align-items:baseline;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07)"><span style="font-family:var(--vt-display);font-weight:400;font-size:20px;line-height:1.2">'+h(p.nom)+'</span><span style="font-family:var(--vt-label);font-weight:300;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)">'+h(ST[p.statut]||p.statut||'')+'</span><span style="color:var(--mut);font-size:13.5px">'+h(p.description||'')+(p.date_echeance?(p.description?' · ':'')+'échéance '+h(p.date_echeance):'')+'</span></div>';}).join(''):'<div class="empty">Aucun projet.</div>';};
+  el('persoc').innerHTML=titre('Les outils','ils s’ouvrent dans Claude')+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:18px">'+
+      lien('PYX5fcpCumFjqF9upL4uBt','Cockpit Trésorerie Perso','La trésorerie personnelle, mois par mois.')+
+      lien('L17upsCaTSSTPoKWmmtgp2','Patrimoine immobilier','Les biens de Nico & Isa.')+
+      lien('5sruaai1bMnBKEfLmZWZ3T','Registre des Confréries','Bleus de la Vigne.')+
+    '</div>'+
+    titre('Immobilier',(function(n){return n+(n>1?' projets':' projet');})(ps.filter(function(p){return p.pilier==='immobilier';}).length))+bloc('immobilier')+
+    titre('Projets perso',(function(n){return n+(n>1?' projets':' projet');})(ps.filter(function(p){return p.pilier==='perso';}).length))+bloc('perso');
 }
 
 async function renderNws(){
