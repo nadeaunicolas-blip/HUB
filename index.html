@@ -178,23 +178,27 @@
         <a class="nav" data-view="orgs">Organisations</a>
         <a class="nav" data-view="pipeline">Pipeline</a>
       </div></div>
-      <div class="navgroup" data-grp="fin"><button class="navhead" onclick="toggleGrp('fin')">Compta &amp; Fiscal<span class="cop">Le Comptable</span><span class="chev">›</span></button><div class="navitems">
-        <a class="nav" data-view="compta">Compta</a>
-        <a class="nav" data-view="treso">Trésorerie</a>
-        <a class="nav" data-view="pilotage">Pilotage</a>
-        <a class="nav" data-view="finances">Finances</a>
-      </div></div>
       <div class="navgroup" data-grp="mkt"><button class="navhead" onclick="toggleGrp('mkt')">Marketing &amp; Contenu<span class="cop">Le Marketeur</span><span class="chev">›</span></button><div class="navitems">
         <a class="nav" data-view="site">Site internet</a>
         <a class="nav" data-view="contenu">Contenu</a>
         <a class="nav" data-view="emailing">Emailing</a>
         <a class="nav" data-view="comms">Comms</a>
       </div></div>
+      <div class="navgroup" data-grp="ach"><button class="navhead" onclick="toggleGrp('ach')">Fournisseurs &amp; Achats<span class="cop">L’Acheteur</span><span class="chev">›</span></button><div class="navitems">
+        <a class="nav" data-view="achats">Achats &amp; stock</a>
+      </div></div>
+      <div class="navgroup" data-grp="fin"><button class="navhead" onclick="toggleGrp('fin')">Compta &amp; Fiscal<span class="cop">Le Comptable</span><span class="chev">›</span></button><div class="navitems">
+        <a class="nav" data-view="compta">Compta</a>
+        <a class="nav" data-view="treso">Trésorerie</a>
+        <a class="nav" data-view="finances">Finances</a>
+      </div></div>
       <div class="navgroup" data-grp="hr"><button class="navhead" onclick="toggleGrp('hr')">RH &amp; Paie<span class="cop">Le Consultant Travail</span><span class="chev">›</span></button><div class="navitems">
         <a class="nav" data-view="rh">HR / Employés</a>
       </div></div>
-      <div class="navgroup" data-grp="ach"><button class="navhead" onclick="toggleGrp('ach')">Fournisseurs &amp; Achats<span class="cop">L’Acheteur</span><span class="chev">›</span></button><div class="navitems">
-        <a class="nav" data-view="achats">Achats &amp; stock</a>
+      <div class="navgroup" data-grp="adm"><button class="navhead" onclick="toggleGrp('adm')">Licences &amp; Administratif<span class="cop">L’Administratif</span><span class="chev">›</span></button><div class="navitems">
+      </div></div>
+      <div class="navgroup" data-grp="pil"><button class="navhead" onclick="toggleGrp('pil')">Pilotage &amp; Coaching<span class="cop">Nico</span><span class="chev">›</span></button><div class="navitems">
+        <a class="nav" data-view="pilotage">Pilotage</a>
       </div></div>
       <div class="navgroup" data-grp="nws"><button class="navhead" onclick="toggleGrp('nws')">NWS<span class="cop">Le Négociant</span><span class="chev">›</span></button><div class="navitems">
         <a class="nav" data-view="nws">NWS</a>
@@ -252,11 +256,11 @@ const PEOPLE=[
 ];
 function empName(e){var p=PEOPLE.find(function(x){return x.email===e;});return p?p.name:(e?e.split('@')[0]:'—');}
 let tPers=null;
-const EMP_VIEWS=['calendrier','resa','planning','menage','rh','projets','taches','pilotage'];
+const EMP_VIEWS=['calendrier','resa','planning','menage','rh','projets','taches'];
 let LANG='fr';
 const I18N={
  nav:{cockpit:['Cockpit','Cockpit'],calendrier:['Calendrier','Calendario'],agenda:['Agenda','Agenda'],contacts:['Contacts','Contatti'],orgs:['Organisations','Organizzazioni'],pipeline:['Pipeline','Pipeline'],emailing:['Emailing','Emailing'],comms:['Comms','Comms'],projets:['Projets','Progetti'],taches:['Tâches','Attività'],rh:['HR / Employés','La mia scheda'],finances:['Finances','Finanze'],treso:['Trésorerie','Tesoreria'],pilotage:['Pilotage','Pilotage'],compta:['Compta','Contabilità'],contenu:['Contenu','Contenuti'],guide:['Guide','Guida'],resa:['Réservations','Prenotazioni'],planning:['Planning','Turni'],menage:['Ménage','Pulizie'],vendeur:['L’essentiel','L’essenziale'],perso:['Perso','Personale'],site:['Site internet','Sito web'],achats:['Achats & stock','Acquisti & stock']},
- grp:{accueil:['Accueil','Home'],perso:['Perso','Personale'],expl:['Exploitation','Servizio'],ach:['Fournisseurs & Achats','Fornitori & Acquisti'],crm:['Commercial & CRM','Commerciale & CRM'],fin:['Compta & Fiscal','Contabilità & Fiscale'],mkt:['Marketing & Contenu','Marketing & Contenuti'],hr:['RH & Paie','HR & Paghe'],nws:['NWS','NWS'],aide:['Aide','Aiuto']},
+ grp:{accueil:['Accueil','Home'],adm:['Licences & Administratif','Licenze & Amministrazione'],pil:['Pilotage & Coaching','Pilotage & Coaching'],perso:['Perso','Personale'],expl:['Exploitation','Servizio'],ach:['Fournisseurs & Achats','Fornitori & Acquisti'],crm:['Commercial & CRM','Commerciale & CRM'],fin:['Compta & Fiscal','Contabilità & Fiscale'],mkt:['Marketing & Contenu','Marketing & Contenuti'],hr:['RH & Paie','HR & Paghe'],nws:['NWS','NWS'],aide:['Aide','Aiuto']},
  s:{
   'Fermetures, événements & infos partagées':'Chiusure, eventi e info condivise',
   'Fermeture':'Chiusura','Événement':'Evento','Info':'Info','+ Ajouter':'+ Aggiungi',
@@ -1392,7 +1396,7 @@ async function renderCockpit(){
       '<div style="position:relative;padding:24px 24px 32px" onclick="event.stopPropagation()">'+
         '<div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#e7e6dd;font-weight:700;margin:0 6px 14px">Tes univers</div>'+
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">'+
-          '<a onclick="nav(\'rsvp\')">'+uni('var(--rsvp)','','RSVP','Exploitation · Commercial & CRM · Compta & Fiscal · Marketing & Contenu · RH & Paie · Achats')+'</a>'+
+          '<a onclick="nav(\'rsvp\')">'+uni('var(--rsvp)','','RSVP','Exploitation · Commercial & CRM · Marketing & Contenu · Fournisseurs & Achats · Compta & Fiscal · RH & Paie · Licences & Administratif · Pilotage & Coaching')+'</a>'+
           '<a onclick="nav(\'nws\')">'+uni('var(--nws)','','NWS','Import & négoce — à venir')+'</a>'+
           '<a onclick="nav(\'perso\')">'+uni('var(--perso)','','Perso','Immobilier · Trésorerie perso · Projets de vie')+'</a>'+
         '</div>'+
@@ -1427,15 +1431,16 @@ async function renderCockpit(){
 async function renderRsvp(){
   const M={contacts:['','Contacts'],orgs:['','Organisations'],pipeline:['','Pipeline'],projets:['','Projets'],taches:['','Tâches'],rh:['','RH / Employés'],finances:['','Finances'],treso:['','Trésorerie'],contenu:['','Contenu'],pilotage:['','Pilotage'],compta:['','Compta'],emailing:['','Emailing'],resa:['','Réservations'],planning:['','Planning'],menage:['','Ménage'],vendeur:['','L’essentiel'],achats:['','Achats & stock']};
   const tiles=(keys,col)=>keys.map(function(k){return moduleTile(k,M[k][0],M[k][1],col);}).join('');
-  el('content').innerHTML=pageHead('','RSVP','Exploitation · Commercial & CRM · Compta & Fiscal · Marketing & Contenu · RH & Paie · Achats')+
+  el('content').innerHTML=pageHead('','RSVP','Exploitation · Commercial & CRM · Marketing & Contenu · Fournisseurs & Achats · Compta & Fiscal · RH & Paie · Licences & Administratif · Pilotage & Coaching')+
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px">'+
       famPanel('','Exploitation','var(--rsvp)',tiles(['resa','planning','menage'],'var(--rsvp)'))+
       famPanel('','Commercial & CRM','var(--rsvp)',tiles(['vendeur','contacts','orgs','pipeline'],'var(--rsvp)'))+
-      famPanel('','Projets & Tâches','var(--immobilier)',tiles(['projets','taches'],'var(--immobilier)'))+
-      famPanel('','RH & Paie','var(--rsvp)',tiles(['rh'],'var(--rsvp)'))+
+      famPanel('','Marketing & Contenu','var(--rsvp)',tiles(['contenu','emailing'],'var(--rsvp)'))+
       famPanel('','Fournisseurs & Achats','var(--rsvp)',tiles(['achats'],'var(--rsvp)'))+
-      famPanel('','Compta & Fiscal','var(--warn)',tiles(['finances','treso','pilotage','compta'],'var(--warn)'))+
-      famPanel('','Marketing & Contenu','var(--nws)',tiles(['contenu','emailing'],'var(--nws)'))+
+      famPanel('','Compta & Fiscal','var(--rsvp)',tiles(['compta','treso','finances'],'var(--rsvp)'))+
+      famPanel('','RH & Paie','var(--rsvp)',tiles(['rh'],'var(--rsvp)'))+
+      famPanel('','Pilotage & Coaching','var(--rsvp)',tiles(['pilotage'],'var(--rsvp)'))+
+      famPanel('','Projets & Tâches','var(--rsvp)',tiles(['projets','taches'],'var(--rsvp)'))+
     '</div>';
 }
 
