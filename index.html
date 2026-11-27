@@ -155,7 +155,13 @@
         <a class="nav" data-view="projets">Projets</a>
         <a class="nav" data-view="taches">Tâches</a>
       </div></div>
+      <div class="navgroup" data-grp="expl"><button class="navhead" onclick="toggleGrp('expl')">Exploitation<span class="cop">Le Serveur</span><span class="chev">›</span></button><div class="navitems">
+        <a class="nav" data-view="resa">Réservations</a>
+        <a class="nav" data-view="planning">Planning</a>
+        <a class="nav" data-view="menage">Ménage</a>
+      </div></div>
       <div class="navgroup" data-grp="crm"><button class="navhead" onclick="toggleGrp('crm')">Commercial &amp; CRM<span class="cop">Le Vendeur</span><span class="chev">›</span></button><div class="navitems">
+        <a class="nav" data-view="vendeur">L’essentiel</a>
         <a class="nav" data-view="contacts">Contacts</a>
         <a class="nav" data-view="orgs">Organisations</a>
         <a class="nav" data-view="pipeline">Pipeline</a>
@@ -173,6 +179,9 @@
       </div></div>
       <div class="navgroup" data-grp="hr"><button class="navhead" onclick="toggleGrp('hr')">RH &amp; Paie<span class="cop">Le Consultant Travail</span><span class="chev">›</span></button><div class="navitems">
         <a class="nav" data-view="rh">HR / Employés</a>
+      </div></div>
+      <div class="navgroup" data-grp="ach"><button class="navhead" onclick="toggleGrp('ach')">Fournisseurs &amp; Achats<span class="cop">L’Acheteur</span><span class="chev">›</span></button><div class="navitems">
+        <a class="nav" data-view="achats">Achats &amp; stock</a>
       </div></div>
       <div class="navgroup" data-grp="nws"><button class="navhead" onclick="toggleGrp('nws')">NWS<span class="cop">Le Négociant</span><span class="chev">›</span></button><div class="navitems">
         <a class="nav" data-view="nws">NWS</a>
@@ -227,11 +236,11 @@ const PEOPLE=[
 ];
 function empName(e){var p=PEOPLE.find(function(x){return x.email===e;});return p?p.name:(e?e.split('@')[0]:'—');}
 let tPers=null;
-const EMP_VIEWS=['calendrier','rh','projets','taches','pilotage'];
+const EMP_VIEWS=['calendrier','resa','planning','menage','rh','projets','taches','pilotage'];
 let LANG='fr';
 const I18N={
- nav:{cockpit:['Cockpit','Cockpit'],calendrier:['Calendrier','Calendario'],agenda:['Agenda','Agenda'],contacts:['Contacts','Contatti'],orgs:['Organisations','Organizzazioni'],pipeline:['Pipeline','Pipeline'],emailing:['Emailing','Emailing'],comms:['Comms','Comms'],projets:['Projets','Progetti'],taches:['Tâches','Attività'],rh:['HR / Employés','La mia scheda'],finances:['Finances','Finanze'],treso:['Trésorerie','Tesoreria'],pilotage:['Pilotage','Pilotage'],compta:['Compta','Contabilità'],contenu:['Contenu','Contenuti'],guide:['Guide','Guida']},
- grp:{accueil:['Accueil','Home'],crm:['Commercial & CRM','Commerciale & CRM'],fin:['Compta & Fiscal','Contabilità & Fiscale'],mkt:['Marketing & Contenu','Marketing & Contenuti'],hr:['RH & Paie','HR & Paghe'],nws:['NWS','NWS'],aide:['Aide','Aiuto']},
+ nav:{cockpit:['Cockpit','Cockpit'],calendrier:['Calendrier','Calendario'],agenda:['Agenda','Agenda'],contacts:['Contacts','Contatti'],orgs:['Organisations','Organizzazioni'],pipeline:['Pipeline','Pipeline'],emailing:['Emailing','Emailing'],comms:['Comms','Comms'],projets:['Projets','Progetti'],taches:['Tâches','Attività'],rh:['HR / Employés','La mia scheda'],finances:['Finances','Finanze'],treso:['Trésorerie','Tesoreria'],pilotage:['Pilotage','Pilotage'],compta:['Compta','Contabilità'],contenu:['Contenu','Contenuti'],guide:['Guide','Guida'],resa:['Réservations','Prenotazioni'],planning:['Planning','Turni'],menage:['Ménage','Pulizie'],vendeur:['L’essentiel','L’essenziale'],achats:['Achats & stock','Acquisti & stock']},
+ grp:{accueil:['Accueil','Home'],expl:['Exploitation','Servizio'],ach:['Fournisseurs & Achats','Fornitori & Acquisti'],crm:['Commercial & CRM','Commerciale & CRM'],fin:['Compta & Fiscal','Contabilità & Fiscale'],mkt:['Marketing & Contenu','Marketing & Contenuti'],hr:['RH & Paie','HR & Paghe'],nws:['NWS','NWS'],aide:['Aide','Aiuto']},
  s:{
   'Fermetures, événements & infos partagées':'Chiusure, eventi e info condivise',
   'Fermeture':'Chiusura','Événement':'Evento','Info':'Info','+ Ajouter':'+ Aggiungi',
@@ -439,11 +448,12 @@ async function boot(){
     try{ cacheOrgs=await sb('organisations?select=*&order=nom'); }catch(e){ cacheOrgs=[]; }
     try{ cacheContacts=await sbAll('contacts?select=*&order=nom'); }catch(e){ cacheContacts=[]; }
   }
+  await null;
   render();
 }
 
 /* ───── RENDER ───── */
-const TITLES={cockpit:'Cockpit',calendrier:'Calendrier',rsvp:'RSVP',perso:'Perso',nws:'NWS',contacts:'Contacts',orgs:'Organisations',pipeline:'Pipeline',projets:'Projets',taches:'Tâches',finances:'Finances',treso:'Trésorerie',immobilier:'Immobilier',contenu:'Contenu',pilotage:'Pilotage RSVP',compta:'Compta (privé)',agenda:'Agenda',emailing:'Emailing groupé',comms:'Communications',guide:'Mode d’emploi'};
+const TITLES={cockpit:'Cockpit',calendrier:'Calendrier',rsvp:'RSVP',perso:'Perso',nws:'NWS',contacts:'Contacts',orgs:'Organisations',pipeline:'Pipeline',projets:'Projets',taches:'Tâches',finances:'Finances',treso:'Trésorerie',immobilier:'Immobilier',contenu:'Contenu',pilotage:'Pilotage RSVP',compta:'Compta (privé)',agenda:'Agenda',emailing:'Emailing groupé',comms:'Communications',guide:'Mode d’emploi',resa:'Réservations',planning:'Planning',menage:'Ménage',vendeur:'L’essentiel commercial',achats:'Achats & stock'};
 const el=id=>document.getElementById(id);
 function render(){
   if(!IS_ADMIN && !EMP_VIEWS.includes(view)) view='calendrier';
@@ -461,6 +471,9 @@ function render(){
   if(view==='contenu')return renderContenu();
   if(view==='pilotage')return renderPilotage();
   if(view==='compta')return renderCompta();
+  if(view==='resa'||view==='planning'||view==='menage')return renderExpl(view);
+  if(view==='vendeur')return renderVendeur();
+  if(view==='achats')return renderAchats();
   if(view==='emailing')return renderEmailing();
   if(view==='comms')return renderComms();
   if(view==='guide')return renderGuide();
@@ -1219,10 +1232,13 @@ async function saveTreso(){
 
 /* ARTIFACTS INTÉGRÉS */
 let immoSub='isa';
-function frame(src){return `<iframe src="./${src}?v=${Date.now()}" style="width:100%;height:calc(100vh - 160px);border:1px solid var(--line);border-radius:14px;background:#0f1420"></iframe>`;}
+function frame(src,h){return `<iframe src="./${src}?v=${Date.now()}${h?'#'+h:''}" style="width:100%;height:calc(100vh - 160px);border:1px solid var(--line);border-radius:0;background:#231F20"></iframe>`;}
 function renderContenu(){el('content').innerHTML=frame('vinotheque.html');}
 function renderPilotage(){el('content').innerHTML=frame('pilotage.html');}
 function renderCompta(){el('content').innerHTML=frame('compta.html');}
+function renderExpl(v){el('content').innerHTML=frame('exploitation.html',v);}
+function renderVendeur(){el('content').innerHTML=frame('vendeur.html');}
+function renderAchats(){el('content').innerHTML=frame('achats.html');}
 function renderRH(){ if(IS_ADMIN){el('content').innerHTML=frame('rsvp-hr.html');} else {renderMaFiche();} }
 async function renderMaFiche(){
   el('content').innerHTML='<div class="empty">'+T('Chargement…')+'</div>';
@@ -1350,7 +1366,7 @@ async function renderCockpit(){
       '<div style="position:relative;padding:24px 24px 32px" onclick="event.stopPropagation()">'+
         '<div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#e7e6dd;font-weight:700;margin:0 6px 14px">Tes univers</div>'+
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">'+
-          '<a onclick="nav(\'rsvp\')">'+uni('var(--rsvp)','','RSVP','Commercial & CRM · Compta & Fiscal · Marketing & Contenu · RH & Paie')+'</a>'+
+          '<a onclick="nav(\'rsvp\')">'+uni('var(--rsvp)','','RSVP','Exploitation · Commercial & CRM · Compta & Fiscal · Marketing & Contenu · RH & Paie · Achats')+'</a>'+
           '<a onclick="nav(\'nws\')">'+uni('var(--nws)','','NWS','Import & négoce — à venir')+'</a>'+
         '</div>'+
       '</div>'+
@@ -1382,13 +1398,15 @@ async function renderCockpit(){
 }
 
 async function renderRsvp(){
-  const M={contacts:['','Contacts'],orgs:['','Organisations'],pipeline:['','Pipeline'],projets:['','Projets'],taches:['','Tâches'],rh:['','RH / Employés'],finances:['','Finances'],treso:['','Trésorerie'],contenu:['','Contenu'],pilotage:['','Pilotage'],compta:['','Compta'],emailing:['','Emailing']};
+  const M={contacts:['','Contacts'],orgs:['','Organisations'],pipeline:['','Pipeline'],projets:['','Projets'],taches:['','Tâches'],rh:['','RH / Employés'],finances:['','Finances'],treso:['','Trésorerie'],contenu:['','Contenu'],pilotage:['','Pilotage'],compta:['','Compta'],emailing:['','Emailing'],resa:['','Réservations'],planning:['','Planning'],menage:['','Ménage'],vendeur:['','L’essentiel'],achats:['','Achats & stock']};
   const tiles=(keys,col)=>keys.map(function(k){return moduleTile(k,M[k][0],M[k][1],col);}).join('');
-  el('content').innerHTML=pageHead('','RSVP','Commercial & CRM · Compta & Fiscal · Marketing & Contenu · RH & Paie')+
+  el('content').innerHTML=pageHead('','RSVP','Exploitation · Commercial & CRM · Compta & Fiscal · Marketing & Contenu · RH & Paie · Achats')+
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px">'+
-      famPanel('','Commercial & CRM','var(--rsvp)',tiles(['contacts','orgs','pipeline'],'var(--rsvp)'))+
+      famPanel('','Exploitation','var(--rsvp)',tiles(['resa','planning','menage'],'var(--rsvp)'))+
+      famPanel('','Commercial & CRM','var(--rsvp)',tiles(['vendeur','contacts','orgs','pipeline'],'var(--rsvp)'))+
       famPanel('','Projets & Tâches','var(--immobilier)',tiles(['projets','taches'],'var(--immobilier)'))+
       famPanel('','RH & Paie','var(--rsvp)',tiles(['rh'],'var(--rsvp)'))+
+      famPanel('','Fournisseurs & Achats','var(--rsvp)',tiles(['achats'],'var(--rsvp)'))+
       famPanel('','Compta & Fiscal','var(--warn)',tiles(['finances','treso','pilotage','compta'],'var(--warn)'))+
       famPanel('','Marketing & Contenu','var(--nws)',tiles(['contenu','emailing'],'var(--nws)'))+
     '</div>';
