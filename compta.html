@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compta — HUB</title>
+<style>
+html,body{height:100%;margin:0}
+body{background:#0f1420;color:#e8ebf2;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;display:flex;flex-direction:column}
+#bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #263047}
+.tab{appearance:none;border:1px solid #2f3b57;background:#171e2e;color:#c9d1e3;border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
+.tab:hover{border-color:#51618a}
+.tab.on{background:#8a1c2b;border-color:#8a1c2b;color:#fff}
+#prive{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8f9bb3;border:1px solid #2f3b57;border-radius:6px;padding:3px 7px}
+#maj{margin-left:auto;color:#8f9bb3;font-size:12px}
+#msg{padding:28px;color:#8f9bb3}
+#vue{flex:1;border:0;width:100%;background:#fff}
+</style>
+</head>
+<body>
+<div id="bar"><span id="prive">Privé · Nico</span><span id="maj"></span></div>
+<div id="msg">Chargement…</div>
+<iframe id="vue" title="Tableau compta" hidden></iframe>
+<script>
+/* Page Compta du HUB : affiche tels quels les tableaux déposés par Master Compta
+   dans page_data (slug « compta-… »). Ces lignes ne sont lisibles que par l'admin (RLS). */
+(async function(){
+  var U='https://rdursbdlxaxrwafyyqwv.supabase.co';
+  var ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkdXJzYmRseGF4cndhZnl5cXd2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxNDc4NzQsImV4cCI6MjEwMDcyMzg3NH0.4wxwNnPbWsp_KVgH7GanEpKxKpg7imxyuvkDoB2UJiY';
+  var bar=document.getElementById('bar'),maj=document.getElementById('maj'),msg=document.getElementById('msg'),vue=document.getElementById('vue');
+  function tok(){try{var s=JSON.parse(localStorage.getItem('hub_session')||'{}');return s.access_token||null;}catch(e){return null;}}
+  function dire(t){msg.textContent=t;msg.hidden=false;vue.hidden=true;}
+  function souci(e){dire(e.message==='401'?'Session expirée. Recharge le HUB puis reviens sur cette page.':'Lecture impossible ('+e.message+').');}
+  async function lire(q){
+    var t=tok(); if(!t) throw new Error('401');
+    var r=await fetch(U+'/rest/v1/page_data?'+q,{headers:{apikey:ANON,Authorization:'Bearer '+t},cache:'no-store'});
+    if(r.status===401) throw new Error('401');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }
+  function quand(iso){try{return new Date(iso).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+
+  var liste;
+  try{ liste=await lire('slug=like.compta-*&select=slug,updated_at,titre:value->>titre&order=slug'); }
+  catch(e){ souci(e); return; }
+  if(!liste.length){ dire('Aucun tableau à afficher. Cette page est réservée à Nico.'); return; }
+  liste.sort(function(a,b){
+    var pa=a.slug==='compta-redressement'?0:1, pb=b.slug==='compta-redressement'?0:1;
+    return pa-pb || a.slug.localeCompare(b.slug);
+  });
+
+  async function ouvrir(it,btn){
+    Array.prototype.forEach.call(bar.querySelectorAll('.tab'),function(b){b.classList.toggle('on',b===btn);});
+    dire('Chargement…'); maj.textContent='';
+    try{
+      var r=await lire('slug=eq.'+encodeURIComponent(it.slug)+'&select=updated_at,full:value->>full');
+      if(!r.length||!r[0].full){ dire('Ce tableau est vide.'); return; }
+      vue.srcdoc=r[0].full; vue.hidden=false; msg.hidden=true;
+      maj.textContent='Mis à jour le '+quand(r[0].updated_at);
+      try{localStorage.setItem('hub_compta_tab',it.slug);}catch(e){}
+    }catch(e){ souci(e); }
+  }
+
+  var boutons=liste.map(function(it){
+    var b=document.createElement('button');
+    b.className='tab'; b.type='button';
+    b.textContent=it.titre||it.slug.replace(/^compta-/,'');
+    b.onclick=function(){ouvrir(it,b);};
+    bar.insertBefore(b,maj);
+    return b;
+  });
+  var pref=null; try{pref=localStorage.getItem('hub_compta_tab');}catch(e){}
+  var i=Math.max(0,liste.findIndex(function(x){return x.slug===pref;}));
+  ouvrir(liste[i],boutons[i]);
+})();
+</script>
+</body>
+</html>
