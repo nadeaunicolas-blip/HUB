@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Achats &amp; stock — HUB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Oswald:wght@200;300;400&family=Inter:wght@300;400&display=swap">
+<style>
+:root{--bg:#231F20;--line:#4a4445;--text:#F1F1F1;--mut:#b9b2b3;--mut2:#8e8788;--rouge:#BF1E2E;
+--display:'Cormorant Garamond',Georgia,serif;--label:'Oswald','Helvetica Neue',Arial,sans-serif;--texte:'Inter','Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:300 14.5px/1.5 var(--texte)}
+body{padding:22px 24px 70px}
+h1{font:300 34px/1.1 var(--display);margin:0}
+h2{font:300 28px/1.15 var(--display);margin:44px 0 0;padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+h2 span{font:300 11px/1.4 var(--label);letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.sous{font:300 11px/1.4 var(--label);letter-spacing:.22em;text-transform:uppercase;color:var(--mut);margin-top:8px}
+.tete{padding-bottom:18px;border-bottom:1px solid var(--rouge)}
+#msg{padding:36px 0;color:var(--mut)}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.chiffres div{padding:22px 18px 20px 0}
+.chiffres b{display:block;font:300 44px/1 var(--display)}
+.chiffres span{display:block;font:300 11px/1.5 var(--label);letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin-top:10px}
+.outils-liens{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:18px}
+a.outil{display:block;border-top:1px solid var(--rouge);padding:14px 0 6px;color:var(--text);text-decoration:none}
+a.outil b{display:block;font:400 24px/1.15 var(--display)}
+a.outil span{display:block;color:var(--mut);font-size:13.5px;margin-top:4px}
+a.outil em{display:block;font:300 11px/1 var(--label);font-style:normal;letter-spacing:.2em;text-transform:uppercase;margin-top:12px}
+.barre{display:flex;gap:0;flex-wrap:wrap;align-items:center;margin-top:18px}
+.b{appearance:none;background:transparent;border:1px solid var(--line);color:var(--text);font:300 11px/1 var(--label);letter-spacing:.2em;text-transform:uppercase;padding:10px 14px;cursor:pointer;margin-left:-1px}
+.b.on{background:var(--rouge);border-color:var(--rouge);position:relative}
+input.cherche{flex:1;min-width:180px;background:transparent;border:1px solid var(--line);color:var(--text);font:300 14.5px/1 var(--texte);padding:9px 12px;margin-left:14px;border-radius:0;outline:none}
+input.cherche:focus{border-color:var(--text)}
+.lig{display:grid;grid-template-columns:minmax(200px,3fr) 90px 100px 110px;gap:16px;align-items:baseline;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.lig.t{font:300 11px/1.4 var(--label);letter-spacing:.2em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line)}
+.lig .n{font:400 19px/1.2 var(--display)}
+.lig .n small{display:block;font:300 11px/1.5 var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.lig .d{text-align:right;white-space:nowrap}
+.lig .q{font:300 21px/1.1 var(--display);text-align:right}
+.lig.zero .n,.lig.zero .q{color:var(--mut2)}
+.vide{color:var(--mut);padding:16px 0}
+@media (max-width:760px){
+  body{padding:16px 16px 60px}
+  .chiffres b{font-size:32px}
+  .outils-liens{grid-template-columns:1fr}
+  .lig{grid-template-columns:1fr 60px 86px;gap:6px 12px}
+  .lig .pa{display:none}
+  input.cherche{margin:12px 0 0;flex-basis:100%}
+}
+.dans h1{display:none}.dans .sous{margin-top:0}
+</style>
+<script>if(window.self!==window.top)document.documentElement.className='dans';</script>
+</head>
+<body>
+<div class="tete"><h1>Achats &amp; <i>stock</i></h1><div class="sous" id="sous">Privé · Nico</div></div>
+<div id="msg">Chargement…</div>
+<div id="vue" hidden>
+  <div class="chiffres" id="chiffres"></div>
+  <h2>Les outils de l’Acheteur<span>ils s’ouvrent dans Claude</span></h2>
+  <div class="outils-liens">
+    <a class="outil" href="https://claude.ai/artifact/RjjBZ6vwGk1xBTnB7UZMfV" target="_blank" rel="noopener"><b>Commandes Fournisseurs</b><span>Les commandes en cours, par fournisseur.</span><em>Ouvrir →</em></a>
+    <a class="outil" href="https://claude.ai/artifact/3VqE48qUAVKJn2i72s1WjE" target="_blank" rel="noopener"><b>Inventario Vinothèque</b><span>L’inventaire physique de la cave et du bar.</span><em>Ouvrir →</em></a>
+  </div>
+  <h2>Le stock de la caisse<span id="compte"></span></h2>
+  <div class="barre" id="barre"><input class="cherche" id="q" type="search" placeholder="Chercher une référence" aria-label="Chercher une référence"></div>
+  <div class="lig t"><div>Référence</div><div class="d">Quantité</div><div class="d pa">Prix d’achat</div><div class="d">Valeur</div></div>
+  <div id="liste"></div>
+</div>
+<script>
+/* Page Achats & stock (L'Acheteur) : stock tel que la caisse le connaît (table stock_ctzon,
+   lisible par l'admin seulement) et liens vers les deux outils de commande et d'inventaire. */
+(async function(){
+  var U='https://rdursbdlxaxrwafyyqwv.supabase.co';
+  var ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkdXJzYmRseGF4cndhZnl5cXd2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxNDc4NzQsImV4cCI6MjEwMDcyMzg3NH0.4wxwNnPbWsp_KVgH7GanEpKxKpg7imxyuvkDoB2UJiY';
+  var msg=document.getElementById('msg'),vue=document.getElementById('vue');
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function eur(n,dec){return (+n||0).toLocaleString('fr-FR',{minimumFractionDigits:dec?2:0,maximumFractionDigits:dec?2:0})+' €';}
+  var tk=null; try{tk=JSON.parse(localStorage.getItem('hub_session')||'{}').access_token;}catch(e){}
+  var S;
+  try{
+    if(!tk) throw new Error('401');
+    var r=await fetch(U+'/rest/v1/stock_ctzon?active=is.true&select=product_id,name,category,prezzo_acquisto,giacenza,synced_at&order=name.asc&limit=2000',{headers:{apikey:ANON,Authorization:'Bearer '+tk},cache:'no-store'});
+    if(r.status===401) throw new Error('401');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    S=await r.json();
+  }catch(e){msg.textContent=e.message==='401'?'Session expirée. Recharge le HUB puis reviens sur cette page.':'Lecture impossible ('+e.message+').';return;}
+  if(!S.length){msg.textContent='Rien à afficher. Cette page est réservée à Nico.';return;}
+  msg.hidden=true;vue.hidden=false;
+  S.forEach(function(x){x.g=+x.giacenza||0;x.pa=+x.prezzo_acquisto||0;x.v=Math.max(0,x.g)*x.pa;});
+  var enStock=S.filter(function(x){return x.g>0;}), zero=S.filter(function(x){return x.g<=0;});
+  var maj=S.reduce(function(m,x){return (x.synced_at||'')>m?x.synced_at:m;},'');
+  document.getElementById('sous').textContent='Privé · Nico · caisse lue le '+new Date(maj).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  document.getElementById('chiffres').innerHTML=
+    '<div><b>'+eur(enStock.reduce(function(s,x){return s+x.v;},0))+'</b><span>Valeur du stock au prix d’achat</span></div>'+
+    '<div><b>'+enStock.length+'</b><span>Références en stock</span></div>'+
+    '<div><b>'+zero.length+'</b><span>Références à zéro</span></div>';
+  var filtre='stock', q='';
+  var barre=document.getElementById('barre'), champ=document.getElementById('q');
+  [['stock','En stock'],['zero','À zéro'],['tout','Tout']].forEach(function(f){
+    var b=document.createElement('button');b.type='button';b.className='b'+(f[0]===filtre?' on':'');b.textContent=f[1];b.dataset.f=f[0];
+    b.onclick=function(){filtre=f[0];Array.prototype.forEach.call(barre.querySelectorAll('.b'),function(x){x.classList.toggle('on',x.dataset.f===filtre);});dessine();};
+    barre.insertBefore(b,champ);
+  });
+  champ.oninput=function(){q=champ.value.trim().toLowerCase();dessine();};
+  function dessine(){
+    var L=(filtre==='stock'?enStock:filtre==='zero'?zero:S).filter(function(x){return !q||String(x.name||'').toLowerCase().indexOf(q)>=0;});
+    L=L.slice().sort(function(a,b){return (b.v-a.v)||String(a.name).localeCompare(String(b.name));});
+    document.getElementById('compte').textContent=L.length+' références · '+eur(L.reduce(function(s,x){return s+x.v;},0));
+    document.getElementById('liste').innerHTML=L.length?L.map(function(x){
+      return '<div class="lig'+(x.g<=0?' zero':'')+'"><div class="n">'+esc(x.name)+(x.category?'<small>'+esc(x.category)+'</small>':'')+'</div>'+
+        '<div class="q">'+esc(x.g.toLocaleString('fr-FR'))+'</div><div class="d pa">'+(x.pa?eur(x.pa,true):'—')+'</div><div class="d">'+(x.v?eur(x.v):'—')+'</div></div>';
+    }).join(''):'<div class="vide">Aucune référence.</div>';
+  }
+  dessine();
+})();
+</script>
+</body>
+</html>
